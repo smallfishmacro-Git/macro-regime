@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generated_at": "2026-12-02T17:55:51.269753+00:00",
+    "generated_at": "2026-12-03T21:53:47.205080+00:00",
     "z_window_years": 10,
     "direction_lookback_weeks": 8,
     "sources": {
       "atlanta_fed": "fetched \u00b7 latest obs 2026-12-01",
       "ny_fed": "fetched \u00b7 latest obs 2026-11-27",
-      "fred_wei": "fetched \u00b7 latest obs 2026-11-21",
+      "fred_wei": "fetched \u00b7 latest obs 2026-11-28",
       "fred_gdp_yoy": "fetched \u00b7 latest obs 2026-07-01",
       "unctad": "manual \u00b7 latest obs 2026-04-22",
       "recessionalert": "missing"
@@ -46,7 +46,7 @@
     "gdpnow": 3.1036,
     "ny_nowcast": 2.99,
     "ny_target_qtr": "2026:Q4",
-    "wei": 3.36,
+    "wei": 3.75,
     "unctad_world": 2.61,
     "wla": 24.2688,
     "usmlei": 8.0658,
@@ -54,9 +54,9 @@
     "global_lei_8m": 0.863,
     "pct_g20_rising": 52.9412,
     "cb_net_cutters": 36.8421,
-    "coinc_z": 0.1611,
+    "coinc_z": 0.1932,
     "lead_z": 0.0,
-    "wei_z": 0.8111,
+    "wei_z": 1.226,
     "avg_z": 0.2598,
     "lead_z_quadrant": 0.2598,
     "coinc_z_quadrant": -0.0466,
@@ -19296,298 +19296,293 @@
   ],
   "composite_z": [
     {
-      "date": "2014-05-23",
-      "coinc_z": 0.5763,
-      "lead_z": "<NA>"
-    },
-    {
       "date": "2014-05-30",
-      "coinc_z": 1.4336,
+      "coinc_z": 1.4267,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-06-06",
-      "coinc_z": 1.2802,
+      "coinc_z": 1.2738,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-06-13",
-      "coinc_z": 0.9649,
+      "coinc_z": 0.9596,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-06-20",
-      "coinc_z": 0.7087,
+      "coinc_z": 0.7043,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-06-27",
-      "coinc_z": 0.6212,
+      "coinc_z": 0.6172,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-07-04",
-      "coinc_z": -0.2222,
+      "coinc_z": -0.2233,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-07-11",
-      "coinc_z": 1.8104,
+      "coinc_z": 1.8023,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-07-18",
-      "coinc_z": 0.7699,
+      "coinc_z": 0.7654,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-07-25",
-      "coinc_z": -0.3224,
+      "coinc_z": -0.3233,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-08-01",
-      "coinc_z": 0.7982,
+      "coinc_z": 0.7936,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-08-08",
-      "coinc_z": 1.7308,
+      "coinc_z": 1.7231,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-08-15",
-      "coinc_z": 1.0518,
+      "coinc_z": 1.0463,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-08-22",
-      "coinc_z": 0.7956,
+      "coinc_z": 0.791,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-08-29",
-      "coinc_z": 1.0399,
+      "coinc_z": 1.0345,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-09-05",
-      "coinc_z": 1.3621,
+      "coinc_z": 1.3556,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-09-12",
-      "coinc_z": 0.8272,
+      "coinc_z": 0.8225,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-09-19",
-      "coinc_z": 0.5178,
+      "coinc_z": 0.514,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-09-26",
-      "coinc_z": 1.0423,
+      "coinc_z": 1.0369,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-10-03",
-      "coinc_z": 0.9798,
+      "coinc_z": 0.9746,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-10-10",
-      "coinc_z": 0.9182,
+      "coinc_z": 0.9132,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-10-17",
-      "coinc_z": 1.5446,
+      "coinc_z": 1.5377,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-10-24",
-      "coinc_z": 1.2277,
+      "coinc_z": 1.2218,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-10-31",
-      "coinc_z": 0.9986,
+      "coinc_z": 0.9933,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-11-07",
-      "coinc_z": 0.5787,
+      "coinc_z": 0.5746,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-11-14",
-      "coinc_z": 1.0181,
+      "coinc_z": 1.0128,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-11-21",
-      "coinc_z": 0.8737,
+      "coinc_z": 0.8688,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-11-28",
-      "coinc_z": 1.554,
+      "coinc_z": 1.5473,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-12-05",
-      "coinc_z": 1.5914,
+      "coinc_z": 1.5846,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-12-12",
-      "coinc_z": 2.0541,
+      "coinc_z": 2.0461,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-12-19",
-      "coinc_z": 1.7841,
+      "coinc_z": 1.7769,
       "lead_z": "<NA>"
     },
     {
       "date": "2014-12-26",
-      "coinc_z": 2.3589,
+      "coinc_z": 2.3502,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-01-02",
-      "coinc_z": 2.564,
+      "coinc_z": 2.5549,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-01-09",
-      "coinc_z": 0.4594,
+      "coinc_z": 0.4556,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-01-16",
-      "coinc_z": 1.9328,
+      "coinc_z": 1.9253,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-01-23",
-      "coinc_z": 1.6779,
+      "coinc_z": 1.671,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-01-30",
-      "coinc_z": 0.4294,
+      "coinc_z": 0.4256,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-02-06",
-      "coinc_z": 0.6609,
+      "coinc_z": 0.6566,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-02-13",
-      "coinc_z": 0.684,
+      "coinc_z": 0.6796,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-02-20",
-      "coinc_z": 1.7849,
+      "coinc_z": 1.778,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-02-27",
-      "coinc_z": 1.0003,
+      "coinc_z": 0.9952,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-03-06",
-      "coinc_z": -0.0378,
+      "coinc_z": -0.0405,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-03-13",
-      "coinc_z": -0.4786,
+      "coinc_z": -0.4803,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-03-20",
-      "coinc_z": -0.0349,
+      "coinc_z": -0.0376,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-03-27",
-      "coinc_z": -0.2696,
+      "coinc_z": -0.2718,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-04-03",
-      "coinc_z": 0.1497,
+      "coinc_z": 0.1467,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-04-10",
-      "coinc_z": -0.1655,
+      "coinc_z": -0.1679,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-04-17",
-      "coinc_z": -0.6116,
+      "coinc_z": -0.613,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-04-24",
-      "coinc_z": 0.0753,
+      "coinc_z": 0.0725,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-05-01",
-      "coinc_z": -0.057,
+      "coinc_z": -0.0596,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-05-08",
-      "coinc_z": -0.3483,
+      "coinc_z": -0.3503,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-05-15",
-      "coinc_z": -0.5859,
+      "coinc_z": -0.5873,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-05-22",
-      "coinc_z": -0.451,
+      "coinc_z": -0.4527,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-05-29",
-      "coinc_z": -1.0072,
+      "coinc_z": -1.0076,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-06-05",
-      "coinc_z": -1.7629,
+      "coinc_z": -1.7616,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-06-12",
-      "coinc_z": -0.5112,
+      "coinc_z": -0.5126,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-06-19",
-      "coinc_z": -0.536,
+      "coinc_z": -0.5373,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-06-26",
-      "coinc_z": -0.6935,
+      "coinc_z": -0.6944,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-07-03",
-      "coinc_z": -0.903,
+      "coinc_z": -0.9034,
       "lead_z": "<NA>"
     },
     {
@@ -19597,362 +19592,362 @@
     },
     {
       "date": "2015-07-17",
-      "coinc_z": -1.498,
+      "coinc_z": -1.497,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-07-24",
-      "coinc_z": -0.1921,
+      "coinc_z": -0.194,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-07-31",
-      "coinc_z": -1.1993,
+      "coinc_z": -1.1989,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-08-07",
-      "coinc_z": -0.8752,
+      "coinc_z": -0.8755,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-08-14",
-      "coinc_z": -0.8447,
+      "coinc_z": -0.8451,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-08-21",
-      "coinc_z": 0.1166,
+      "coinc_z": 0.1142,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-08-28",
-      "coinc_z": -1.1089,
+      "coinc_z": -1.1087,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-09-04",
-      "coinc_z": -1.9931,
+      "coinc_z": -1.9909,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-09-11",
-      "coinc_z": -0.0543,
+      "coinc_z": -0.0562,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-09-18",
-      "coinc_z": -2.0761,
+      "coinc_z": -2.0735,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-09-25",
-      "coinc_z": -0.8318,
+      "coinc_z": -0.8319,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-10-02",
-      "coinc_z": -1.2725,
+      "coinc_z": -1.2717,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-10-09",
-      "coinc_z": -0.7945,
+      "coinc_z": -0.7947,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-10-16",
-      "coinc_z": -1.7792,
+      "coinc_z": -1.7771,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-10-23",
-      "coinc_z": -1.0386,
+      "coinc_z": -1.0381,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-10-30",
-      "coinc_z": -1.4734,
+      "coinc_z": -1.4719,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-11-06",
-      "coinc_z": -1.8459,
+      "coinc_z": -1.8435,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-11-13",
-      "coinc_z": -2.129,
+      "coinc_z": -2.1259,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-11-20",
-      "coinc_z": -2.6195,
+      "coinc_z": -2.6152,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-11-27",
-      "coinc_z": -3.6328,
+      "coinc_z": -3.6261,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-12-04",
-      "coinc_z": -2.291,
+      "coinc_z": -2.2872,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-12-11",
-      "coinc_z": -1.9037,
+      "coinc_z": -1.9007,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-12-18",
-      "coinc_z": -3.6412,
+      "coinc_z": -3.6341,
       "lead_z": "<NA>"
     },
     {
       "date": "2015-12-25",
-      "coinc_z": -3.2001,
+      "coinc_z": -3.1938,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-01-01",
-      "coinc_z": -2.7954,
+      "coinc_z": -2.79,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-01-08",
-      "coinc_z": -3.2054,
+      "coinc_z": -3.1989,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-01-15",
-      "coinc_z": -3.4307,
+      "coinc_z": -3.4236,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-01-22",
-      "coinc_z": -2.9322,
+      "coinc_z": -2.9261,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-01-29",
-      "coinc_z": -2.5079,
+      "coinc_z": -2.5027,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-02-05",
-      "coinc_z": -2.1856,
+      "coinc_z": -2.1812,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-02-12",
-      "coinc_z": -1.8152,
+      "coinc_z": -1.8116,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-02-19",
-      "coinc_z": -1.6163,
+      "coinc_z": -1.6131,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-02-26",
-      "coinc_z": -1.3812,
+      "coinc_z": -1.3785,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-03-04",
-      "coinc_z": -1.8943,
+      "coinc_z": -1.8904,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-03-11",
-      "coinc_z": -1.3558,
+      "coinc_z": -1.3531,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-03-18",
-      "coinc_z": -2.1421,
+      "coinc_z": -2.1376,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-03-25",
-      "coinc_z": -2.155,
+      "coinc_z": -2.1504,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-04-01",
-      "coinc_z": -2.4752,
+      "coinc_z": -2.4699,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-04-08",
-      "coinc_z": -2.0364,
+      "coinc_z": -2.0321,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-04-15",
-      "coinc_z": -1.2633,
+      "coinc_z": -1.2607,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-04-22",
-      "coinc_z": -1.3916,
+      "coinc_z": -1.3887,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-04-29",
-      "coinc_z": -1.7096,
+      "coinc_z": -1.7059,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-05-06",
-      "coinc_z": -1.0809,
+      "coinc_z": -1.0786,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-05-13",
-      "coinc_z": -1.6519,
+      "coinc_z": -1.6483,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-05-20",
-      "coinc_z": -0.9494,
+      "coinc_z": -0.9473,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-05-27",
-      "coinc_z": -1.4062,
+      "coinc_z": -1.4032,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-06-03",
-      "coinc_z": 0.5293,
+      "coinc_z": 0.5282,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-06-10",
-      "coinc_z": -1.5545,
+      "coinc_z": -1.5511,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-06-17",
-      "coinc_z": -1.0278,
+      "coinc_z": -1.0256,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-06-24",
-      "coinc_z": -0.8507,
+      "coinc_z": -0.8488,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-07-01",
-      "coinc_z": -0.7707,
+      "coinc_z": -0.769,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-07-08",
-      "coinc_z": 0.3902,
+      "coinc_z": 0.3895,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-07-15",
-      "coinc_z": -1.7102,
+      "coinc_z": -1.7066,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-07-22",
-      "coinc_z": -0.9913,
+      "coinc_z": -0.9891,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-07-29",
-      "coinc_z": -0.3529,
+      "coinc_z": -0.352,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-08-05",
-      "coinc_z": -0.6028,
+      "coinc_z": -0.6014,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-08-12",
-      "coinc_z": -0.3114,
+      "coinc_z": -0.3106,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-08-19",
-      "coinc_z": -0.9678,
+      "coinc_z": -0.9656,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-08-26",
-      "coinc_z": -0.7325,
+      "coinc_z": -0.7308,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-09-02",
-      "coinc_z": -0.6141,
+      "coinc_z": -0.6127,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-09-09",
-      "coinc_z": -0.8061,
+      "coinc_z": -0.8043,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-09-16",
-      "coinc_z": -0.9582,
+      "coinc_z": -0.9561,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-09-23",
-      "coinc_z": -0.9352,
+      "coinc_z": -0.9331,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-09-30",
-      "coinc_z": -0.9705,
+      "coinc_z": -0.9683,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-10-07",
-      "coinc_z": -0.4433,
+      "coinc_z": -0.4422,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-10-14",
-      "coinc_z": -0.4033,
+      "coinc_z": -0.4023,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-10-21",
-      "coinc_z": -0.8695,
+      "coinc_z": -0.8676,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-10-28",
-      "coinc_z": -0.383,
+      "coinc_z": -0.3821,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-11-04",
-      "coinc_z": 0.3529,
+      "coinc_z": 0.3534,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-11-11",
-      "coinc_z": 0.4993,
+      "coinc_z": 0.4994,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-11-18",
-      "coinc_z": 0.6122,
+      "coinc_z": 0.6126,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-11-25",
-      "coinc_z": 0.7266,
+      "coinc_z": 0.7263,
       "lead_z": "<NA>"
     },
     {
@@ -19962,127 +19957,127 @@
     },
     {
       "date": "2016-12-09",
-      "coinc_z": 0.1386,
+      "coinc_z": 0.1389,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-12-16",
-      "coinc_z": 0.3284,
+      "coinc_z": 0.3283,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-12-23",
-      "coinc_z": 0.6177,
+      "coinc_z": 0.6171,
       "lead_z": "<NA>"
     },
     {
       "date": "2016-12-30",
-      "coinc_z": 1.3926,
+      "coinc_z": 1.3904,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-01-06",
-      "coinc_z": 0.5296,
+      "coinc_z": 0.5294,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-01-13",
-      "coinc_z": 0.0778,
+      "coinc_z": 0.0783,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-01-20",
-      "coinc_z": 0.3338,
+      "coinc_z": 0.3339,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-01-27",
-      "coinc_z": -0.2656,
+      "coinc_z": -0.2643,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-02-03",
-      "coinc_z": 0.585,
+      "coinc_z": 0.5846,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-02-10",
-      "coinc_z": 0.9216,
+      "coinc_z": 0.9205,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-02-17",
-      "coinc_z": -0.158,
+      "coinc_z": -0.1574,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-02-24",
-      "coinc_z": 0.3164,
+      "coinc_z": 0.3162,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-03-03",
-      "coinc_z": -0.1257,
+      "coinc_z": -0.126,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-03-10",
-      "coinc_z": -0.2679,
+      "coinc_z": -0.2685,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-03-17",
-      "coinc_z": 0.1342,
+      "coinc_z": 0.1329,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-03-24",
-      "coinc_z": -0.0396,
+      "coinc_z": -0.0405,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-03-31",
-      "coinc_z": 0.113,
+      "coinc_z": 0.1116,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-04-07",
-      "coinc_z": -0.1205,
+      "coinc_z": -0.1216,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-04-14",
-      "coinc_z": -0.4106,
+      "coinc_z": -0.4113,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-04-21",
-      "coinc_z": -0.4564,
+      "coinc_z": -0.4571,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-04-28",
-      "coinc_z": -0.7407,
+      "coinc_z": -0.7411,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-05-05",
-      "coinc_z": 1.4197,
+      "coinc_z": 1.4187,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-05-12",
-      "coinc_z": 1.2986,
+      "coinc_z": 1.2978,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-05-19",
-      "coinc_z": 1.2822,
+      "coinc_z": 1.2816,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-05-26",
-      "coinc_z": 1.4548,
+      "coinc_z": 1.4536,
       "lead_z": "<NA>"
     },
     {
@@ -20092,67 +20087,67 @@
     },
     {
       "date": "2017-06-09",
-      "coinc_z": 0.5598,
+      "coinc_z": 0.5595,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-06-16",
-      "coinc_z": 0.4533,
+      "coinc_z": 0.4531,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-06-23",
-      "coinc_z": 0.9851,
+      "coinc_z": 0.9841,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-06-30",
-      "coinc_z": 0.4165,
+      "coinc_z": 0.4163,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-07-07",
-      "coinc_z": 0.5136,
+      "coinc_z": 0.513,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-07-14",
-      "coinc_z": 0.6097,
+      "coinc_z": 0.6089,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-07-21",
-      "coinc_z": 0.52,
+      "coinc_z": 0.5194,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-07-28",
-      "coinc_z": 0.5612,
+      "coinc_z": 0.5608,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-08-04",
-      "coinc_z": 1.105,
+      "coinc_z": 1.1044,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-08-11",
-      "coinc_z": 1.0552,
+      "coinc_z": 1.0546,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-08-18",
-      "coinc_z": 0.7677,
+      "coinc_z": 0.7675,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-08-25",
-      "coinc_z": 1.047,
+      "coinc_z": 1.0462,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-09-01",
-      "coinc_z": 0.9692,
+      "coinc_z": 0.9683,
       "lead_z": "<NA>"
     },
     {
@@ -20162,347 +20157,347 @@
     },
     {
       "date": "2017-09-15",
-      "coinc_z": 0.2027,
+      "coinc_z": 0.2023,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-09-22",
-      "coinc_z": 0.1805,
+      "coinc_z": 0.1801,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-09-29",
-      "coinc_z": 0.6713,
+      "coinc_z": 0.6702,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-10-06",
-      "coinc_z": 0.625,
+      "coinc_z": 0.6241,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-10-13",
-      "coinc_z": 0.7457,
+      "coinc_z": 0.7448,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-10-20",
-      "coinc_z": 0.8435,
+      "coinc_z": 0.8424,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-10-27",
-      "coinc_z": 0.6396,
+      "coinc_z": 0.6387,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-11-03",
-      "coinc_z": 0.8903,
+      "coinc_z": 0.8896,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-11-10",
-      "coinc_z": 0.9442,
+      "coinc_z": 0.9435,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-11-17",
-      "coinc_z": 1.0796,
+      "coinc_z": 1.0787,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-11-24",
-      "coinc_z": 1.1525,
+      "coinc_z": 1.1515,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-12-01",
-      "coinc_z": 0.9461,
+      "coinc_z": 0.9455,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-12-08",
-      "coinc_z": 0.7509,
+      "coinc_z": 0.7501,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-12-15",
-      "coinc_z": 0.7348,
+      "coinc_z": 0.7342,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-12-22",
-      "coinc_z": 0.595,
+      "coinc_z": 0.5944,
       "lead_z": "<NA>"
     },
     {
       "date": "2017-12-29",
-      "coinc_z": 1.0447,
+      "coinc_z": 1.0434,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-01-05",
-      "coinc_z": 0.8993,
+      "coinc_z": 0.8982,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-01-12",
-      "coinc_z": 0.9438,
+      "coinc_z": 0.943,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-01-19",
-      "coinc_z": 1.2786,
+      "coinc_z": 1.2774,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-01-26",
-      "coinc_z": 1.4512,
+      "coinc_z": 1.4497,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-02-02",
-      "coinc_z": 1.3946,
+      "coinc_z": 1.3937,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-02-09",
-      "coinc_z": 1.0064,
+      "coinc_z": 1.0061,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-02-16",
-      "coinc_z": 0.9461,
+      "coinc_z": 0.9453,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-02-23",
-      "coinc_z": 0.7692,
+      "coinc_z": 0.7685,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-03-02",
-      "coinc_z": 0.8085,
+      "coinc_z": 0.8078,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-03-09",
-      "coinc_z": 0.4709,
+      "coinc_z": 0.4701,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-03-16",
-      "coinc_z": -0.1261,
+      "coinc_z": -0.1265,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-03-23",
-      "coinc_z": 0.0685,
+      "coinc_z": 0.0678,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-03-30",
-      "coinc_z": 0.2969,
+      "coinc_z": 0.2964,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-04-06",
-      "coinc_z": 0.1002,
+      "coinc_z": 0.0997,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-04-13",
-      "coinc_z": 0.0416,
+      "coinc_z": 0.0411,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-04-20",
-      "coinc_z": 0.3385,
+      "coinc_z": 0.3376,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-04-27",
-      "coinc_z": 0.1559,
+      "coinc_z": 0.1553,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-05-04",
-      "coinc_z": 0.8515,
+      "coinc_z": 0.8513,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-05-11",
-      "coinc_z": 1.3189,
+      "coinc_z": 1.3181,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-05-18",
-      "coinc_z": 1.3533,
+      "coinc_z": 1.3526,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-05-25",
-      "coinc_z": 0.8159,
+      "coinc_z": 0.8158,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-06-01",
-      "coinc_z": 1.8509,
+      "coinc_z": 1.8498,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-06-08",
-      "coinc_z": 1.5186,
+      "coinc_z": 1.5179,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-06-15",
-      "coinc_z": 1.6351,
+      "coinc_z": 1.6342,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-06-22",
-      "coinc_z": 1.0718,
+      "coinc_z": 1.0717,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-06-29",
-      "coinc_z": 0.8141,
+      "coinc_z": 0.8138,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-07-06",
-      "coinc_z": 1.2347,
+      "coinc_z": 1.2338,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-07-13",
-      "coinc_z": 1.2727,
+      "coinc_z": 1.2719,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-07-20",
-      "coinc_z": 1.2992,
+      "coinc_z": 1.2986,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-07-27",
-      "coinc_z": 0.9511,
+      "coinc_z": 0.9505,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-08-03",
-      "coinc_z": 1.0837,
+      "coinc_z": 1.0832,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-08-10",
-      "coinc_z": 1.2347,
+      "coinc_z": 1.234,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-08-17",
-      "coinc_z": 1.3649,
+      "coinc_z": 1.364,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-08-24",
-      "coinc_z": 1.4318,
+      "coinc_z": 1.431,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-08-31",
-      "coinc_z": 1.3759,
+      "coinc_z": 1.3749,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-09-07",
-      "coinc_z": 2.0934,
+      "coinc_z": 2.0912,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-09-14",
-      "coinc_z": 1.751,
+      "coinc_z": 1.7496,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-09-21",
-      "coinc_z": 1.5941,
+      "coinc_z": 1.5929,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-09-28",
-      "coinc_z": 1.2233,
+      "coinc_z": 1.2221,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-10-05",
-      "coinc_z": 1.3282,
+      "coinc_z": 1.3271,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-10-12",
-      "coinc_z": 1.6116,
+      "coinc_z": 1.6102,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-10-19",
-      "coinc_z": 1.0983,
+      "coinc_z": 1.0974,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-10-26",
-      "coinc_z": 0.7483,
+      "coinc_z": 0.7477,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-11-02",
-      "coinc_z": 0.8522,
+      "coinc_z": 0.8511,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-11-09",
-      "coinc_z": 0.6305,
+      "coinc_z": 0.6296,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-11-16",
-      "coinc_z": 0.5589,
+      "coinc_z": 0.558,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-11-23",
-      "coinc_z": 0.3007,
+      "coinc_z": 0.3,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-11-30",
-      "coinc_z": 0.7473,
+      "coinc_z": 0.7461,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-12-07",
-      "coinc_z": 0.4456,
+      "coinc_z": 0.4447,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-12-14",
-      "coinc_z": 0.7397,
+      "coinc_z": 0.7387,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-12-21",
-      "coinc_z": 0.7055,
+      "coinc_z": 0.7044,
       "lead_z": "<NA>"
     },
     {
       "date": "2018-12-28",
-      "coinc_z": 0.7971,
+      "coinc_z": 0.7955,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-01-04",
-      "coinc_z": 0.1935,
+      "coinc_z": 0.1932,
       "lead_z": "<NA>"
     },
     {
@@ -20512,87 +20507,87 @@
     },
     {
       "date": "2019-01-18",
-      "coinc_z": 0.045,
+      "coinc_z": 0.0449,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-01-25",
-      "coinc_z": 0.4095,
+      "coinc_z": 0.4089,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-02-01",
-      "coinc_z": 0.1696,
+      "coinc_z": 0.1691,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-02-08",
-      "coinc_z": 0.0341,
+      "coinc_z": 0.0339,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-02-15",
-      "coinc_z": -0.9267,
+      "coinc_z": -0.9264,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-02-22",
-      "coinc_z": -0.7947,
+      "coinc_z": -0.7946,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-03-01",
-      "coinc_z": -0.8617,
+      "coinc_z": -0.8621,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-03-08",
-      "coinc_z": -1.0413,
+      "coinc_z": -1.0414,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-03-15",
-      "coinc_z": -1.0277,
+      "coinc_z": -1.0278,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-03-22",
-      "coinc_z": -0.7103,
+      "coinc_z": -0.7105,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-03-29",
-      "coinc_z": -0.6762,
+      "coinc_z": -0.6761,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-04-05",
-      "coinc_z": -0.1839,
+      "coinc_z": -0.1841,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-04-12",
-      "coinc_z": -0.0478,
+      "coinc_z": -0.0481,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-04-19",
-      "coinc_z": -0.0192,
+      "coinc_z": -0.0193,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-04-26",
-      "coinc_z": 0.3201,
+      "coinc_z": 0.3196,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-05-03",
-      "coinc_z": -0.434,
+      "coinc_z": -0.4341,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-05-10",
-      "coinc_z": -0.4831,
+      "coinc_z": -0.4833,
       "lead_z": "<NA>"
     },
     {
@@ -20602,12 +20597,12 @@
     },
     {
       "date": "2019-05-24",
-      "coinc_z": -0.9428,
+      "coinc_z": -0.9426,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-05-31",
-      "coinc_z": -0.9232,
+      "coinc_z": -0.923,
       "lead_z": "<NA>"
     },
     {
@@ -20617,32 +20612,32 @@
     },
     {
       "date": "2019-06-14",
-      "coinc_z": -0.474,
+      "coinc_z": -0.4739,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-06-21",
-      "coinc_z": -0.3963,
+      "coinc_z": -0.3962,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-06-28",
-      "coinc_z": -0.5593,
+      "coinc_z": -0.5594,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-07-05",
-      "coinc_z": -0.7596,
+      "coinc_z": -0.7595,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-07-12",
-      "coinc_z": -0.5657,
+      "coinc_z": -0.5659,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-07-19",
-      "coinc_z": -0.8602,
+      "coinc_z": -0.8599,
       "lead_z": "<NA>"
     },
     {
@@ -20652,7 +20647,7 @@
     },
     {
       "date": "2019-08-02",
-      "coinc_z": -0.6072,
+      "coinc_z": -0.6069,
       "lead_z": "<NA>"
     },
     {
@@ -20662,97 +20657,97 @@
     },
     {
       "date": "2019-08-16",
-      "coinc_z": -0.5105,
+      "coinc_z": -0.5102,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-08-23",
-      "coinc_z": -0.5515,
+      "coinc_z": -0.5511,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-08-30",
-      "coinc_z": -0.5961,
+      "coinc_z": -0.5958,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-09-06",
-      "coinc_z": -0.9293,
+      "coinc_z": -0.9287,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-09-13",
-      "coinc_z": -0.6739,
+      "coinc_z": -0.6736,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-09-20",
-      "coinc_z": -0.7355,
+      "coinc_z": -0.7351,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-09-27",
-      "coinc_z": -0.8751,
+      "coinc_z": -0.8744,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-10-04",
-      "coinc_z": -0.7913,
+      "coinc_z": -0.7909,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-10-11",
-      "coinc_z": -0.8547,
+      "coinc_z": -0.8543,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-10-18",
-      "coinc_z": -0.9095,
+      "coinc_z": -0.9089,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-10-25",
-      "coinc_z": -0.846,
+      "coinc_z": -0.8455,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-11-01",
-      "coinc_z": -1.2035,
+      "coinc_z": -1.203,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-11-08",
-      "coinc_z": -1.1445,
+      "coinc_z": -1.1442,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-11-15",
-      "coinc_z": -1.5306,
+      "coinc_z": -1.5301,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-11-22",
-      "coinc_z": -1.524,
+      "coinc_z": -1.5234,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-11-29",
-      "coinc_z": 0.0584,
+      "coinc_z": 0.0578,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-12-06",
-      "coinc_z": -1.2463,
+      "coinc_z": -1.2452,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-12-13",
-      "coinc_z": -1.2158,
+      "coinc_z": -1.2148,
       "lead_z": "<NA>"
     },
     {
       "date": "2019-12-20",
-      "coinc_z": -0.7348,
+      "coinc_z": -0.7342,
       "lead_z": "<NA>"
     },
     {
@@ -20767,487 +20762,487 @@
     },
     {
       "date": "2020-01-10",
-      "coinc_z": -0.5196,
+      "coinc_z": -0.5192,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-01-17",
-      "coinc_z": -1.2048,
+      "coinc_z": -1.2039,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-01-24",
-      "coinc_z": -0.8921,
+      "coinc_z": -0.8915,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-01-31",
-      "coinc_z": -0.3688,
+      "coinc_z": -0.3684,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-02-07",
-      "coinc_z": -0.0541,
+      "coinc_z": -0.054,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-02-14",
-      "coinc_z": -0.2895,
+      "coinc_z": -0.2894,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-02-21",
-      "coinc_z": -0.4767,
+      "coinc_z": -0.4762,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-02-28",
-      "coinc_z": -0.5185,
+      "coinc_z": -0.5179,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-03-06",
-      "coinc_z": -0.2951,
+      "coinc_z": -0.2945,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-03-13",
-      "coinc_z": -0.5094,
+      "coinc_z": -0.5085,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-03-20",
-      "coinc_z": -0.5366,
+      "coinc_z": -0.5357,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-03-27",
-      "coinc_z": -2.8809,
+      "coinc_z": -2.8775,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-04-03",
-      "coinc_z": -5.6696,
+      "coinc_z": -5.6639,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-04-10",
-      "coinc_z": -6.2438,
+      "coinc_z": -6.2375,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-04-17",
-      "coinc_z": -7.0897,
+      "coinc_z": -7.083,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-04-24",
-      "coinc_z": -6.5026,
+      "coinc_z": -6.4966,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-05-01",
-      "coinc_z": -11.0432,
+      "coinc_z": -11.0378,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-05-08",
-      "coinc_z": -11.4994,
+      "coinc_z": -11.4944,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-05-15",
-      "coinc_z": -9.9108,
+      "coinc_z": -9.9065,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-05-22",
-      "coinc_z": -8.4736,
+      "coinc_z": -8.4695,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-05-29",
-      "coinc_z": -8.1841,
+      "coinc_z": -8.1804,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-06-05",
-      "coinc_z": -7.2005,
+      "coinc_z": -7.1971,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-06-12",
-      "coinc_z": -6.5214,
+      "coinc_z": -6.5182,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-06-19",
-      "coinc_z": -5.7403,
+      "coinc_z": -5.7375,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-06-26",
-      "coinc_z": -4.937,
+      "coinc_z": -4.9344,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-07-03",
-      "coinc_z": -4.4555,
+      "coinc_z": -4.453,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-07-10",
-      "coinc_z": -4.2069,
+      "coinc_z": -4.2046,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-07-17",
-      "coinc_z": -3.9977,
+      "coinc_z": -3.9955,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-07-24",
-      "coinc_z": -4.1003,
+      "coinc_z": -4.0979,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-07-31",
-      "coinc_z": -1.1273,
+      "coinc_z": -1.1252,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-08-07",
-      "coinc_z": -0.5278,
+      "coinc_z": -0.5258,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-08-14",
-      "coinc_z": -0.0719,
+      "coinc_z": -0.07,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-08-21",
-      "coinc_z": -0.1164,
+      "coinc_z": -0.1146,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-08-28",
-      "coinc_z": 0.2717,
+      "coinc_z": 0.2733,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-09-04",
-      "coinc_z": 0.5394,
+      "coinc_z": 0.5408,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-09-11",
-      "coinc_z": 0.4755,
-      "lead_z": "<NA>"
-    },
-    {
-      "date": "2020-09-18",
-      "coinc_z": 0.2286,
-      "lead_z": "<NA>"
-    },
-    {
-      "date": "2020-09-25",
       "coinc_z": 0.4769,
       "lead_z": "<NA>"
     },
     {
+      "date": "2020-09-18",
+      "coinc_z": 0.2303,
+      "lead_z": "<NA>"
+    },
+    {
+      "date": "2020-09-25",
+      "coinc_z": 0.4783,
+      "lead_z": "<NA>"
+    },
+    {
       "date": "2020-10-02",
-      "coinc_z": 0.6206,
+      "coinc_z": 0.6221,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-10-09",
-      "coinc_z": 0.6791,
+      "coinc_z": 0.6804,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-10-16",
-      "coinc_z": 0.7436,
+      "coinc_z": 0.7448,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-10-23",
-      "coinc_z": 0.7088,
+      "coinc_z": 0.7101,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-10-30",
-      "coinc_z": -0.8197,
+      "coinc_z": -0.8186,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-11-06",
-      "coinc_z": -0.6969,
+      "coinc_z": -0.6959,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-11-13",
-      "coinc_z": -0.6755,
+      "coinc_z": -0.6745,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-11-20",
-      "coinc_z": -0.5706,
+      "coinc_z": -0.5695,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-11-27",
-      "coinc_z": -0.2976,
+      "coinc_z": -0.2966,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-12-04",
-      "coinc_z": -0.1099,
+      "coinc_z": -0.1091,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-12-11",
-      "coinc_z": -0.1964,
+      "coinc_z": -0.1955,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-12-18",
-      "coinc_z": -0.2415,
+      "coinc_z": -0.2405,
       "lead_z": "<NA>"
     },
     {
       "date": "2020-12-25",
-      "coinc_z": -0.1113,
+      "coinc_z": -0.1105,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-01-01",
-      "coinc_z": 0.1239,
+      "coinc_z": 0.1244,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-01-08",
-      "coinc_z": -0.1942,
+      "coinc_z": -0.1935,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-01-15",
-      "coinc_z": -0.0973,
+      "coinc_z": -0.0967,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-01-22",
-      "coinc_z": -0.0855,
+      "coinc_z": -0.0849,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-01-29",
-      "coinc_z": -0.1859,
+      "coinc_z": -0.1853,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-02-05",
-      "coinc_z": -0.3289,
+      "coinc_z": -0.3282,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-02-12",
-      "coinc_z": -0.3318,
+      "coinc_z": -0.331,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-02-19",
-      "coinc_z": 0.0694,
+      "coinc_z": 0.07,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-02-26",
-      "coinc_z": -0.3557,
+      "coinc_z": -0.3547,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-03-05",
-      "coinc_z": -0.0945,
+      "coinc_z": -0.0938,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-03-12",
-      "coinc_z": 0.1411,
+      "coinc_z": 0.1416,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-03-19",
-      "coinc_z": 0.0596,
+      "coinc_z": 0.06,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-03-26",
-      "coinc_z": 0.7209,
+      "coinc_z": 0.7206,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-04-02",
-      "coinc_z": 1.5345,
+      "coinc_z": 1.5335,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-04-09",
-      "coinc_z": 1.9437,
+      "coinc_z": 1.9423,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-04-16",
-      "coinc_z": 2.5409,
+      "coinc_z": 2.539,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-04-23",
-      "coinc_z": 2.4794,
+      "coinc_z": 2.4776,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-04-30",
-      "coinc_z": 2.6258,
+      "coinc_z": 2.6238,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-05-07",
-      "coinc_z": 2.6139,
+      "coinc_z": 2.6119,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-05-14",
-      "coinc_z": 2.3776,
+      "coinc_z": 2.3759,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-05-21",
-      "coinc_z": 2.3044,
+      "coinc_z": 2.3027,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-05-28",
-      "coinc_z": 2.2332,
+      "coinc_z": 2.2315,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-06-04",
-      "coinc_z": 2.222,
+      "coinc_z": 2.2203,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-06-11",
-      "coinc_z": 1.8251,
+      "coinc_z": 1.8238,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-06-18",
-      "coinc_z": 2.0428,
+      "coinc_z": 2.0413,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-06-25",
-      "coinc_z": 1.8514,
+      "coinc_z": 1.85,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-07-02",
-      "coinc_z": 1.7138,
+      "coinc_z": 1.7125,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-07-09",
-      "coinc_z": 1.7829,
+      "coinc_z": 1.7815,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-07-16",
-      "coinc_z": 1.3527,
+      "coinc_z": 1.3517,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-07-23",
-      "coinc_z": 1.4854,
+      "coinc_z": 1.4843,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-07-30",
-      "coinc_z": 1.3784,
+      "coinc_z": 1.3774,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-08-06",
-      "coinc_z": 1.3583,
+      "coinc_z": 1.3572,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-08-13",
-      "coinc_z": 1.2203,
+      "coinc_z": 1.2193,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-08-20",
-      "coinc_z": 1.3075,
+      "coinc_z": 1.3065,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-08-27",
-      "coinc_z": 1.1061,
+      "coinc_z": 1.1052,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-09-03",
-      "coinc_z": 1.1702,
+      "coinc_z": 1.1692,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-09-10",
-      "coinc_z": 1.093,
+      "coinc_z": 1.0921,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-09-17",
-      "coinc_z": 1.0915,
+      "coinc_z": 1.0906,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-09-24",
-      "coinc_z": 1.0462,
+      "coinc_z": 1.0453,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-10-01",
-      "coinc_z": 0.9797,
+      "coinc_z": 0.9788,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-10-08",
-      "coinc_z": 0.9311,
+      "coinc_z": 0.9302,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-10-15",
-      "coinc_z": 0.7955,
+      "coinc_z": 0.7948,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-10-22",
-      "coinc_z": 0.8469,
+      "coinc_z": 0.846,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-10-29",
-      "coinc_z": 0.9627,
+      "coinc_z": 0.962,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-11-05",
-      "coinc_z": 1.1299,
+      "coinc_z": 1.1291,
       "lead_z": "<NA>"
     },
     {
       "date": "2021-11-12",
-      "coinc_z": 1.0124,
+      "coinc_z": 1.0117,
       "lead_z": "<NA>"
     },
     {
@@ -22557,12 +22552,12 @@
     },
     {
       "date": "2026-11-20",
-      "coinc_z": 0.2145,
+      "coinc_z": 0.2105,
       "lead_z": "<NA>"
     },
     {
       "date": "2026-11-27",
-      "coinc_z": 0.1611,
+      "coinc_z": 0.1932,
       "lead_z": "<NA>"
     }
   ],
@@ -28919,13 +28914,18 @@
     },
     {
       "date": "2026-11-14",
-      "wei": 3.23,
-      "wei_ma13": 3.0962
+      "wei": 3.21,
+      "wei_ma13": 3.0946
     },
     {
       "date": "2026-11-21",
-      "wei": 3.36,
-      "wei_ma13": 3.1346
+      "wei": 3.52,
+      "wei_ma13": 3.1454
+    },
+    {
+      "date": "2026-11-28",
+      "wei": 3.75,
+      "wei_ma13": 3.1992
     }
   ],
   "gdp_yoy_series": [
@@ -33469,217 +33469,217 @@
     },
     {
       "date": "2026-12-05",
-      "spx_yoy": 8.0096
+      "spx_yoy": 7.7955
     }
   ],
   "spx_yoy_forecast_series": [
     {
       "date": "2026-12-05",
-      "spx_yoy_fcst": 8.0096
+      "spx_yoy_fcst": 7.7955
     },
     {
       "date": "2026-12-12",
-      "spx_yoy_fcst": 8.6897
+      "spx_yoy_fcst": 8.4742
     },
     {
       "date": "2026-12-19",
-      "spx_yoy_fcst": 8.5769
+      "spx_yoy_fcst": 8.3617
     },
     {
       "date": "2026-12-26",
-      "spx_yoy_fcst": 7.0816
+      "spx_yoy_fcst": 6.8693
     },
     {
       "date": "2027-01-02",
-      "spx_yoy_fcst": 8.1975
+      "spx_yoy_fcst": 7.983
     },
     {
       "date": "2027-01-09",
-      "spx_yoy_fcst": 6.523
+      "spx_yoy_fcst": 6.3118
     },
     {
       "date": "2027-01-16",
-      "spx_yoy_fcst": 6.9262
+      "spx_yoy_fcst": 6.7143
     },
     {
       "date": "2027-01-23",
-      "spx_yoy_fcst": 7.3035
+      "spx_yoy_fcst": 7.0908
     },
     {
       "date": "2027-01-30",
-      "spx_yoy_fcst": 6.9413
+      "spx_yoy_fcst": 6.7293
     },
     {
       "date": "2027-02-06",
-      "spx_yoy_fcst": 7.0451
+      "spx_yoy_fcst": 6.8329
     },
     {
       "date": "2027-02-13",
-      "spx_yoy_fcst": 8.5504
+      "spx_yoy_fcst": 8.3352
     },
     {
       "date": "2027-02-20",
-      "spx_yoy_fcst": 7.3982
+      "spx_yoy_fcst": 7.1853
     },
     {
       "date": "2027-02-27",
-      "spx_yoy_fcst": 7.8764
+      "spx_yoy_fcst": 7.6626
     },
     {
       "date": "2027-03-06",
-      "spx_yoy_fcst": 10.0989
+      "spx_yoy_fcst": 9.8807
     },
     {
       "date": "2027-03-13",
-      "spx_yoy_fcst": 11.889
+      "spx_yoy_fcst": 11.6672
     },
     {
       "date": "2027-03-20",
-      "spx_yoy_fcst": 14.0508
+      "spx_yoy_fcst": 13.8247
     },
     {
       "date": "2027-03-27",
-      "spx_yoy_fcst": 16.5154
+      "spx_yoy_fcst": 16.2844
     },
     {
       "date": "2027-04-03",
-      "spx_yoy_fcst": 12.7304
+      "spx_yoy_fcst": 12.5069
     },
     {
       "date": "2027-04-10",
-      "spx_yoy_fcst": 8.8574
+      "spx_yoy_fcst": 8.6416
     },
     {
       "date": "2027-04-17",
-      "spx_yoy_fcst": 4.1345
+      "spx_yoy_fcst": 3.9281
     },
     {
       "date": "2027-04-24",
-      "spx_yoy_fcst": 3.5674
+      "spx_yoy_fcst": 3.3621
     },
     {
       "date": "2027-05-01",
-      "spx_yoy_fcst": 2.6358
+      "spx_yoy_fcst": 2.4323
     },
     {
       "date": "2027-05-08",
-      "spx_yoy_fcst": 0.2941
+      "spx_yoy_fcst": 0.0953
     },
     {
       "date": "2027-05-15",
-      "spx_yoy_fcst": 0.1645
+      "spx_yoy_fcst": -0.034
     },
     {
       "date": "2027-05-22",
-      "spx_yoy_fcst": -0.7062
+      "spx_yoy_fcst": -0.9031
     },
     {
       "date": "2027-05-29",
-      "spx_yoy_fcst": -2.1025
+      "spx_yoy_fcst": -2.2966
     },
     {
       "date": "2027-06-05",
-      "spx_yoy_fcst": 0.5004
+      "spx_yoy_fcst": 0.3012
     },
     {
       "date": "2027-06-12",
-      "spx_yoy_fcst": -0.1449
+      "spx_yoy_fcst": -0.3429
     },
     {
       "date": "2027-06-19",
-      "spx_yoy_fcst": -1.0651
+      "spx_yoy_fcst": -1.2612
     },
     {
       "date": "2027-06-26",
-      "spx_yoy_fcst": 0.9066
+      "spx_yoy_fcst": 0.7066
     },
     {
       "date": "2027-07-03",
-      "spx_yoy_fcst": -0.8359
+      "spx_yoy_fcst": -1.0324
     },
     {
       "date": "2027-07-10",
-      "spx_yoy_fcst": -2.0421
+      "spx_yoy_fcst": -2.2363
     },
     {
       "date": "2027-07-17",
-      "spx_yoy_fcst": -0.4961
+      "spx_yoy_fcst": -0.6934
     },
     {
       "date": "2027-07-24",
-      "spx_yoy_fcst": 0.1175
+      "spx_yoy_fcst": -0.081
     },
     {
       "date": "2027-07-31",
-      "spx_yoy_fcst": -0.9217
+      "spx_yoy_fcst": -1.1181
     },
     {
       "date": "2027-08-07",
-      "spx_yoy_fcst": -4.3435
+      "spx_yoy_fcst": -4.5331
     },
     {
       "date": "2027-08-14",
-      "spx_yoy_fcst": -4.6889
+      "spx_yoy_fcst": -4.8779
     },
     {
       "date": "2027-08-21",
-      "spx_yoy_fcst": -3.3056
+      "spx_yoy_fcst": -3.4972
     },
     {
       "date": "2027-08-28",
-      "spx_yoy_fcst": -3.7744
+      "spx_yoy_fcst": -3.9651
     },
     {
       "date": "2027-09-04",
-      "spx_yoy_fcst": -3.8596
+      "spx_yoy_fcst": -4.0502
     },
     {
       "date": "2027-09-11",
-      "spx_yoy_fcst": -3.0859
+      "spx_yoy_fcst": -3.2781
     },
     {
       "date": "2027-09-18",
-      "spx_yoy_fcst": -3.0039
+      "spx_yoy_fcst": -3.1961
     },
     {
       "date": "2027-09-25",
-      "spx_yoy_fcst": -4.1677
+      "spx_yoy_fcst": -4.3576
     },
     {
       "date": "2027-10-02",
-      "spx_yoy_fcst": -3.9109
+      "spx_yoy_fcst": -4.1014
     },
     {
       "date": "2027-10-09",
-      "spx_yoy_fcst": -5.0035
+      "spx_yoy_fcst": -5.1918
     },
     {
       "date": "2027-10-16",
-      "spx_yoy_fcst": -3.1171
+      "spx_yoy_fcst": -3.3091
     },
     {
       "date": "2027-10-23",
-      "spx_yoy_fcst": -2.6626
+      "spx_yoy_fcst": -2.8556
     },
     {
       "date": "2027-10-30",
-      "spx_yoy_fcst": -2.1026
+      "spx_yoy_fcst": -2.2967
     },
     {
       "date": "2027-11-06",
-      "spx_yoy_fcst": 0.5942
+      "spx_yoy_fcst": 0.3947
     },
     {
       "date": "2027-11-13",
-      "spx_yoy_fcst": -1.8644
+      "spx_yoy_fcst": -2.0589
     },
     {
       "date": "2027-11-20",
-      "spx_yoy_fcst": 7.3845
+      "spx_yoy_fcst": 7.1717
     },
     {
       "date": "2027-11-27",
-      "spx_yoy_fcst": 1.6882
+      "spx_yoy_fcst": 1.4867
     },
     {
       "date": "2027-12-04",
@@ -53609,11 +53609,15 @@
     },
     {
       "date": "2026-11-14",
-      "wei_z": 0.6519
+      "wei_z": 0.6326
     },
     {
       "date": "2026-11-21",
-      "wei_z": 0.8111
+      "wei_z": 0.9691
+    },
+    {
+      "date": "2026-11-28",
+      "wei_z": 1.226
     }
   ],
   "avg_z_series": [
