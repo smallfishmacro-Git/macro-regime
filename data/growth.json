@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-03T21:53:47.205080+00:00",
+    "generated_at": "2026-12-04T11:20:46.906143+00:00",
     "z_window_years": 10,
     "direction_lookback_weeks": 8,
     "sources": {
@@ -54,7 +54,7 @@
     "global_lei_8m": 0.863,
     "pct_g20_rising": 52.9412,
     "cb_net_cutters": 36.8421,
-    "coinc_z": 0.1932,
+    "coinc_z": 0.3115,
     "lead_z": 0.0,
     "wei_z": 1.226,
     "avg_z": 0.2598,
@@ -22558,6 +22558,11 @@
     {
       "date": "2026-11-27",
       "coinc_z": 0.1932,
+      "lead_z": "<NA>"
+    },
+    {
+      "date": "2026-12-04",
+      "coinc_z": 0.3115,
       "lead_z": "<NA>"
     }
   ],
