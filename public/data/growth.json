@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_at": "2026-12-19T01:46:26.670388+00:00",
+    "generated_at": "2026-12-22T03:36:53.454271+00:00",
     "z_window_years": 10,
     "direction_lookback_weeks": 8,
     "sources": {
@@ -33594,219 +33594,223 @@
     {
       "date": "2026-12-19",
       "spx_yoy": 6.8305
+    },
+    {
+      "date": "2026-12-26",
+      "spx_yoy": 6.0494
     }
   ],
   "spx_yoy_forecast_series": [
     {
-      "date": "2026-12-19",
-      "spx_yoy_fcst": 6.8305
-    },
-    {
       "date": "2026-12-26",
-      "spx_yoy_fcst": 5.3592
+      "spx_yoy_fcst": 6.0494
     },
     {
       "date": "2027-01-02",
-      "spx_yoy_fcst": 6.4571
+      "spx_yoy_fcst": 7.1545
     },
     {
       "date": "2027-01-09",
-      "spx_yoy_fcst": 4.8096
+      "spx_yoy_fcst": 5.4962
     },
     {
       "date": "2027-01-16",
-      "spx_yoy_fcst": 5.2063
+      "spx_yoy_fcst": 5.8955
     },
     {
       "date": "2027-01-23",
-      "spx_yoy_fcst": 5.5775
+      "spx_yoy_fcst": 6.2692
     },
     {
       "date": "2027-01-30",
-      "spx_yoy_fcst": 5.2212
+      "spx_yoy_fcst": 5.9105
     },
     {
       "date": "2027-02-06",
-      "spx_yoy_fcst": 5.3233
+      "spx_yoy_fcst": 6.0133
     },
     {
       "date": "2027-02-13",
-      "spx_yoy_fcst": 6.8044
+      "spx_yoy_fcst": 7.5041
     },
     {
       "date": "2027-02-20",
-      "spx_yoy_fcst": 5.6707
+      "spx_yoy_fcst": 6.363
     },
     {
       "date": "2027-02-27",
-      "spx_yoy_fcst": 6.1413
+      "spx_yoy_fcst": 6.8366
     },
     {
       "date": "2027-03-06",
-      "spx_yoy_fcst": 8.328
+      "spx_yoy_fcst": 9.0377
     },
     {
       "date": "2027-03-13",
-      "spx_yoy_fcst": 10.0893
+      "spx_yoy_fcst": 10.8105
     },
     {
       "date": "2027-03-20",
-      "spx_yoy_fcst": 12.2163
+      "spx_yoy_fcst": 12.9514
     },
     {
       "date": "2027-03-27",
-      "spx_yoy_fcst": 14.6413
+      "spx_yoy_fcst": 15.3923
     },
     {
       "date": "2027-04-03",
-      "spx_yoy_fcst": 10.9171
+      "spx_yoy_fcst": 11.6437
     },
     {
       "date": "2027-04-10",
-      "spx_yoy_fcst": 7.1065
+      "spx_yoy_fcst": 7.8081
     },
     {
       "date": "2027-04-17",
-      "spx_yoy_fcst": 2.4596
+      "spx_yoy_fcst": 3.1308
     },
     {
       "date": "2027-04-24",
-      "spx_yoy_fcst": 1.9016
+      "spx_yoy_fcst": 2.5691
     },
     {
       "date": "2027-05-01",
-      "spx_yoy_fcst": 0.9849
+      "spx_yoy_fcst": 1.6464
     },
     {
       "date": "2027-05-08",
-      "spx_yoy_fcst": -1.3191
+      "spx_yoy_fcst": -0.6727
     },
     {
       "date": "2027-05-15",
-      "spx_yoy_fcst": -1.4466
+      "spx_yoy_fcst": -0.801
     },
     {
       "date": "2027-05-22",
-      "spx_yoy_fcst": -2.3033
+      "spx_yoy_fcst": -1.6634
     },
     {
       "date": "2027-05-29",
-      "spx_yoy_fcst": -3.6771
+      "spx_yoy_fcst": -3.0461
     },
     {
       "date": "2027-06-05",
-      "spx_yoy_fcst": -1.1161
+      "spx_yoy_fcst": -0.4683
     },
     {
       "date": "2027-06-12",
-      "spx_yoy_fcst": -1.7511
+      "spx_yoy_fcst": -1.1075
     },
     {
       "date": "2027-06-19",
-      "spx_yoy_fcst": -2.6565
+      "spx_yoy_fcst": -2.0188
     },
     {
       "date": "2027-06-26",
-      "spx_yoy_fcst": -0.7165
+      "spx_yoy_fcst": -0.0661
     },
     {
       "date": "2027-07-03",
-      "spx_yoy_fcst": -2.4309
+      "spx_yoy_fcst": -1.7917
     },
     {
       "date": "2027-07-10",
-      "spx_yoy_fcst": -3.6178
+      "spx_yoy_fcst": -2.9864
     },
     {
       "date": "2027-07-17",
-      "spx_yoy_fcst": -2.0966
+      "spx_yoy_fcst": -1.4553
     },
     {
       "date": "2027-07-24",
-      "spx_yoy_fcst": -1.4929
+      "spx_yoy_fcst": -0.8475
     },
     {
       "date": "2027-07-31",
-      "spx_yoy_fcst": -2.5153
+      "spx_yoy_fcst": -1.8767
     },
     {
       "date": "2027-08-07",
-      "spx_yoy_fcst": -5.8821
+      "spx_yoy_fcst": -5.2655
     },
     {
       "date": "2027-08-14",
-      "spx_yoy_fcst": -6.222
+      "spx_yoy_fcst": -5.6077
     },
     {
       "date": "2027-08-21",
-      "spx_yoy_fcst": -4.8609
+      "spx_yoy_fcst": -4.2376
     },
     {
       "date": "2027-08-28",
-      "spx_yoy_fcst": -5.3221
+      "spx_yoy_fcst": -4.7019
     },
     {
       "date": "2027-09-04",
-      "spx_yoy_fcst": -5.406
+      "spx_yoy_fcst": -4.7864
     },
     {
       "date": "2027-09-11",
-      "spx_yoy_fcst": -4.6448
+      "spx_yoy_fcst": -4.0201
     },
     {
       "date": "2027-09-18",
-      "spx_yoy_fcst": -4.564
+      "spx_yoy_fcst": -3.9388
     },
     {
       "date": "2027-09-25",
-      "spx_yoy_fcst": -5.7091
+      "spx_yoy_fcst": -5.0914
     },
     {
       "date": "2027-10-02",
-      "spx_yoy_fcst": -5.4565
+      "spx_yoy_fcst": -4.8372
     },
     {
       "date": "2027-10-09",
-      "spx_yoy_fcst": -6.5315
+      "spx_yoy_fcst": -5.9192
     },
     {
       "date": "2027-10-16",
-      "spx_yoy_fcst": -4.6754
+      "spx_yoy_fcst": -4.0509
     },
     {
       "date": "2027-10-23",
-      "spx_yoy_fcst": -4.2283
+      "spx_yoy_fcst": -3.6009
     },
     {
       "date": "2027-10-30",
-      "spx_yoy_fcst": -3.6773
+      "spx_yoy_fcst": -3.0463
     },
     {
       "date": "2027-11-06",
-      "spx_yoy_fcst": -1.0239
+      "spx_yoy_fcst": -0.3755
     },
     {
       "date": "2027-11-13",
-      "spx_yoy_fcst": -3.4429
+      "spx_yoy_fcst": -2.8104
     },
     {
       "date": "2027-11-20",
-      "spx_yoy_fcst": 5.6573
+      "spx_yoy_fcst": 6.3494
     },
     {
       "date": "2027-11-27",
-      "spx_yoy_fcst": 0.0526
+      "spx_yoy_fcst": 0.7081
     },
     {
       "date": "2027-12-04",
-      "spx_yoy_fcst": 0.0584
+      "spx_yoy_fcst": 0.7139
     },
     {
       "date": "2027-12-11",
-      "spx_yoy_fcst": 3.328
+      "spx_yoy_fcst": 4.0049
     },
     {
       "date": "2027-12-18",
+      "spx_yoy_fcst": 0.6551
+    },
+    {
+      "date": "2027-12-25",
       "spx_yoy_fcst": 0.0
     }
   ],
