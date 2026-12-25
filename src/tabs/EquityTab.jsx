@@ -1,18 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  ComposedChart,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  ReferenceLine,
-  ReferenceArea,
-  Brush,
-} from "recharts";
-import { C, FONT_MONO, Panel, Pill, StatTile, Legend } from "../design-system";
+import { useEffect, useMemo, useState } from "react";
+import { day, month } from "../taillight/tokens.js";
+import { Failure, Lamp, Loading, Pill, Range, Section, Stat, Stats, ZoomSlider } from "../taillight/ui.jsx";
+import { TimeChart, cover, extent } from "../taillight/chart.jsx";
+import State from "./State.jsx";
 
 // ========================================================================
 // DATA LAYER — fetch + normalize /data/equity_regime.json
@@ -26,7 +16,7 @@ const EQUITY_REGIME_URL = import.meta.env.DEV
   ? "/data/equity_regime.json"
   : "https://raw.githubusercontent.com/smallfishmacro-Git/market-dashboard/main/data/datasets/equity_regime.json";
 
-function useEquityRegimeData() {
+function useEquityRegimeData(turn) {
   const [state, setState] = useState({ loading: true, error: null, data: null });
   useEffect(() => {
     let cancelled = false;
@@ -55,16 +45,14 @@ function useEquityRegimeData() {
         setState({ loading: false, error: err.message, data: null });
       });
     return () => { cancelled = true; };
-  }, []);
+  }, [turn]);
   return state;
 }
 
 // ========================================================================
 // CONSTANTS / HELPERS
 // ========================================================================
-// US NBER-dated recessions overlaid on full-series charts. Translated to the
-// closest matching `label` values in the loaded series so it works with the
-// category XAxis used everywhere here.
+// US NBER-dated recessions, drawn behind the charts of the full series.
 const RECESSIONS = [
   { x1: "2007-12-01", x2: "2009-06-30" },  // GFC
   { x1: "2020-02-01", x2: "2020-04-30" },  // COVID
@@ -75,70 +63,40 @@ const ONE_YEAR_MS  = 365 * 24 * 60 * 60 * 1000;
 const FIVE_YEAR_MS = 5 * ONE_YEAR_MS;
 const TEN_YEAR_MS  = 10 * ONE_YEAR_MS;
 
+// First and last row that fall into each recession.
 function recessionBandsForSeries(series) {
-  if (!series.length) return [];
   return RECESSIONS.map(({ x1, x2 }) => {
     const d1 = new Date(x1).getTime();
     const d2 = new Date(x2).getTime();
-    // l1/l2 = label-string boundaries (used by charts with a label XAxis).
-    // date1/date2 = ISO-date boundaries (used by the hero chart whose XAxis
-    // dataKey is `date` — unique per row, so ReferenceArea can position
-    // unambiguously, unlike `label` which repeats for rows in the same month).
-    let l1 = null, l2 = null, date1 = null, date2 = null;
-    for (const r of series) {
-      const t = r.dateObj.getTime();
-      if (t < d1 || t > d2) continue;
-      if (l1 === null) { l1 = r.label; date1 = r.date; }
-      l2 = r.label;
-      date2 = r.date;
-    }
-    return { l1, l2, date1, date2 };
-  }).filter((b) => b.l1 && b.l2);
+    return {
+      from: series.findIndex((r) => r.dateObj.getTime() >= d1),
+      to: series.findLastIndex((r) => r.dateObj.getTime() <= d2),
+    };
+  }).filter((b) => b.from >= 0 && b.to >= b.from);
 }
 
-const regimeColor = (regime) => {
-  if (regime === "CONTRACTION" || regime === "WEAKENING") return C.red;
-  if (regime === "IMPROVING" || regime === "EARNINGS EXPANSION") return C.green;
-  return C.textDim;
-};
-
-const scoreColor = (score) => {
-  if (score >= 2) return C.green;
-  if (score >= 0) return C.amber;
-  return C.red;
-};
-
-const componentColor = (v) => {
-  if (v === 1) return C.green;
-  if (v === -1) return C.red;
-  return C.textDim;
-};
+const NONE = [];
 
 const fmtPct = (v, digits = 2) =>
   v == null ? "—" : `${v >= 0 ? "+" : ""}${v.toFixed(digits)}%`;
 const fmtUsd = (v, digits = 2) =>
   v == null ? "—" : `$${v.toFixed(digits)}`;
+const say = (s) => (s ? s[0] + s.slice(1).toLowerCase() : "—");
+const scoreOf = (s) => `${s >= 0 ? "+" : ""}${s}`;
 
-const PanelTitle = ({ children, sub }) => (
-  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10 }}>
-    <span style={{ fontSize: 11, color: C.amber, letterSpacing: 1.5, fontWeight: 600 }}>{children}</span>
-    {sub && <span style={{ fontSize: 9, color: C.textDim, letterSpacing: 1 }}>{sub}</span>}
-  </div>
-);
-
-const tooltipStyle = {
-  background: C.panel,
-  border: `1px solid ${C.panelEdge}`,
-  fontFamily: FONT_MONO,
-  fontSize: 10,
-};
+// the lamp of a regime, of a score and of one factor: on = for equities, ring = against, off = neither
+const regimeLamp = (regime) =>
+  regime === "CONTRACTION" || regime === "WEAKENING" ? "ring" : regime === "IMPROVING" || regime === "EARNINGS EXPANSION" ? "on" : "off";
+const factorLamp = (v) => (v === 1 ? "on" : v === -1 ? "ring" : "off");
 
 // ========================================================================
 // MAIN
 // ========================================================================
-export default function EquityTab() {
-  const { loading, error, data } = useEquityRegimeData();
+export default function EquityTab({ slot, turn }) {
+  const { loading, error, data } = useEquityRegimeData(turn);
+  const [now] = useState(() => Date.now()); // the ranges count back from today
   const [equityChartRange, setEquityChartRange] = useState("MAX");
+  const [zoom, setZoom] = useState(null); // the part of the range that is shown
 
   // ====================================================================
   // HOOKS — all useMemo calls must run before the early returns below.
@@ -147,8 +105,8 @@ export default function EquityTab() {
   // `series` / `composite` are null-safe locals so each memo body can run
   // on the first render (data still null) and short-circuit on empty input.
   // ====================================================================
-  const series = data?.series ?? [];
-  const composite = data?.composite ?? [];
+  const series = data?.series ?? NONE;
+  const composite = data?.composite ?? NONE;
 
   const forwardEpsRebased = useMemo(() => {
     if (!series.length) return [];
@@ -180,7 +138,6 @@ export default function EquityTab() {
   // means "5 years back from now"; as new weekly rows append the window slides.
   const heroData = useMemo(() => {
     if (!series.length) return [];
-    const now = Date.now();
     const cutoff = {
       "1Y":  now - ONE_YEAR_MS,
       "5Y":  now - FIVE_YEAR_MS,
@@ -188,30 +145,7 @@ export default function EquityTab() {
       "MAX": 0,
     }[equityChartRange];
     return series.filter((d) => d.dateObj.getTime() >= cutoff);
-  }, [series, equityChartRange]);
-
-  // X-axis ticks for the hero chart — derived from heroData (the *filtered*
-  // slice). Adaptive: 1Y shows monthly first-of-month rows, longer ranges
-  // show yearly first-of-year rows (every other year on MAX to keep the axis
-  // legible). Values are ISO date strings to match XAxis dataKey="date".
-  const heroDateTicks = useMemo(() => {
-    if (!heroData.length) return [];
-    const monthly = equityChartRange === "1Y";
-    const seen = new Set();
-    const firsts = [];
-    for (const r of heroData) {
-      const k = monthly
-        ? `${r.dateObj.getFullYear()}-${r.dateObj.getMonth()}`
-        : `${r.dateObj.getFullYear()}`;
-      if (!seen.has(k)) { seen.add(k); firsts.push(r); }
-    }
-    const stride = equityChartRange === "MAX" ? 2 : 1;
-    const strided = firsts.filter((_, i) => i % stride === 0);
-    if (firsts.length && strided[strided.length - 1] !== firsts[firsts.length - 1]) {
-      strided.push(firsts[firsts.length - 1]);
-    }
-    return strided.map((r) => r.date);
-  }, [heroData, equityChartRange]);
+  }, [series, equityChartRange, now]);
 
   const scoreHistory = useMemo(() => {
     if (!composite.length) return [];
@@ -226,114 +160,14 @@ export default function EquityTab() {
 
   const recessionBands = useMemo(() => recessionBandsForSeries(series), [series]);
 
-  const fullSeriesTicks = useMemo(() => {
-    if (!series.length) return [];
-    const seen = new Set();
-    const firstOfYear = [];
-    for (const r of series) {
-      const y = r.dateObj.getFullYear();
-      if (!seen.has(y)) { seen.add(y); firstOfYear.push(r); }
-    }
-    const strided = firstOfYear.filter((_, i) => i % 2 === 0);
-    if (firstOfYear.length && strided[strided.length - 1] !== firstOfYear[firstOfYear.length - 1]) {
-      strided.push(firstOfYear[firstOfYear.length - 1]);
-    }
-    return strided.map((r) => r.label);
-  }, [series]);
+  if (loading) return <Loading>Fetching the earnings file</Loading>;
+  if (error || !data) return <Failure title="The earnings file did not load" onRetry={() => window.location.reload()}>{error}</Failure>;
 
-  const rebaseTicks = useMemo(() => {
-    if (!forwardEpsRebased.length) return [];
-    const seen = new Set();
-    const firstOfMonth = [];
-    for (const r of forwardEpsRebased) {
-      const k = `${r.dateObj.getFullYear()}-${r.dateObj.getMonth()}`;
-      if (!seen.has(k)) { seen.add(k); firstOfMonth.push(r); }
-    }
-    const strided = firstOfMonth.filter((_, i) => i % 3 === 0);
-    if (firstOfMonth.length && strided[strided.length - 1] !== firstOfMonth[firstOfMonth.length - 1]) {
-      strided.push(firstOfMonth[firstOfMonth.length - 1]);
-    }
-    return strided.map((r) => r.label);
-  }, [forwardEpsRebased]);
-
-  // ====================================================================
-  // EARLY RETURNS — safe now that all hooks above have been called.
-  // ====================================================================
-  if (loading) {
-    return (
-      <div style={{ background: C.bg, minHeight: 240, color: C.textDim, fontFamily: FONT_MONO,
-        display: "flex", alignItems: "center", justifyContent: "center", letterSpacing: 1.5, fontSize: 11 }}>
-        LOADING /data/equity_regime.json …
-      </div>
-    );
-  }
-  if (error || !data) {
-    return (
-      <div style={{ background: C.bg, color: C.red, fontFamily: FONT_MONO,
-        padding: 24, fontSize: 11, letterSpacing: 1 }}>
-        <div style={{ marginBottom: 8 }}>FAILED TO LOAD /data/equity_regime.json</div>
-        <div style={{ color: C.textDim }}>{error}</div>
-        <button
-          onClick={() => window.location.reload()}
-          style={{ marginTop: 12, background: "transparent", color: C.amber,
-            border: `1px solid ${C.amber}`, padding: "4px 14px", fontFamily: FONT_MONO,
-            fontSize: 10, letterSpacing: 1, cursor: "pointer", borderRadius: 2 }}
-        >
-          RETRY
-        </button>
-      </div>
-    );
-  }
-
-  // ====================================================================
-  // DISPLAY-ONLY DERIVATIONS — no hooks, only run after data is loaded.
-  // ====================================================================
   const latest = data.latest || {};
-
-  // Breadth: tile colors by 52w rolling baseline (trigger reference);
-  // sub-line text shows distance from long-term median in pp.
   const breadthVsMedian = latest.rev_breadth != null && latest.rev_breadth_median_lt != null
     ? latest.rev_breadth - latest.rev_breadth_median_lt
     : null;
-  const breadthTone = (() => {
-    if (latest.rev_breadth == null || latest.rev_breadth_baseline_52w == null) return C.amber;
-    if (latest.rev_breadth > latest.rev_breadth_baseline_52w) return C.green;
-    if (latest.rev_breadth < latest.rev_breadth_baseline_52w) return C.red;
-    return C.amber;
-  })();
-
   const lastRebased = forwardEpsRebased[forwardEpsRebased.length - 1] || {};
-
-  // Hero chart label helpers — render a small annotation only at the rightmost
-  // data point. Recharts calls the renderer per-point; we no-op for all but the
-  // last index. Re-derived from heroData so the label moves when range changes.
-  const heroLastIdx = heroData.length - 1;
-  const heroSubText = heroData.length
-    ? `${heroData[0].dateObj.getFullYear()} → today · weekly`
-    : "weekly";
-  const renderLastLabel = (color, suffix) => (props) => {
-    const { x, y, index, value } = props;
-    if (index !== heroLastIdx || !Number.isFinite(value)) return null;
-    return (
-      <text x={x + 6} y={y + 4} fill={color} fontSize={11} fontFamily={FONT_MONO} fontWeight={700}>
-        {value > 0 ? "+" : ""}{value.toFixed(1)}{suffix}
-      </text>
-    );
-  };
-  // Date-axis formatters for the hero chart (XAxis dataKey is `date`, ISO string).
-  const heroXTickFormatter = (d) => {
-    const dt = new Date(d);
-    return equityChartRange === "1Y"
-      ? dt.toLocaleDateString("en-US", { month: "short" })
-      : dt.getFullYear().toString();
-  };
-  const heroTooltipLabelFormatter = (d) =>
-    new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "2-digit" });
-  const heroBrushTickFormatter = (d) => {
-    const dt = typeof d === "string" ? new Date(d) : d;
-    return dt.getFullYear().toString();
-  };
-
   const qChg3m = (() => {
     if (series.length < 14 || latest.eps_q_yoy == null) return null;
     for (let i = series.length - 14; i >= 0; i--) {
@@ -344,255 +178,75 @@ export default function EquityTab() {
   })();
 
   const factorDefs = [
-    { key: "growth",    name: "GROWTH",    desc: "CY BLENDED YoY > 0" },
-    { key: "breadth",   name: "BREADTH",   desc: `> 52w median (${latest.rev_breadth_baseline_52w != null ? latest.rev_breadth_baseline_52w.toFixed(1) : "—"})` },
-    { key: "accel",     name: "ACCEL",     desc: "BREADTH rising 4w" },
-    { key: "quarterly", name: "QUARTERLY", desc: "Q EPS YoY > 0" },
+    { key: "growth",    name: "Growth",    desc: "Blended CY growth, YoY, above 0" },
+    { key: "breadth",   name: "Breadth",   desc: `Above the 52-week median, ${latest.rev_breadth_baseline_52w != null ? latest.rev_breadth_baseline_52w.toFixed(1) : "—"}` },
+    { key: "accel",     name: "Acceleration", desc: "Breadth rising over 4 weeks" },
+    { key: "quarterly", name: "Quarterly", desc: "Quarterly EPS, YoY, above 0" },
   ];
 
+  /* what the big chart shows: the range, and the part of it between the two handles */
+  const fits = zoom && zoom.of === heroData, a = fits ? zoom.a : 0, b = fits ? zoom.b : heroData.length - 1;
+  const hero = heroData.slice(a, b + 1), growth = hero.map((r) => r.eps_cny_yoy ?? null), breadth = hero.map((r) => r.rev_breadth ?? null);
+  const quarterly = series.map((r) => r.eps_q_yoy ?? null), scores = scoreHistory.map((r) => r.score ?? 0);
+  const LINES = [["r_ttm", "Trailing 12M", "g3"], ["r_q", "Quarter", "g2"], ["r_ny", "Next year", "text"], ["r_cy", "This year", "light"]];
+  const change = (v) => (v != null ? `${(v - 100).toFixed(1)}%` : "—");
+
   return (
-    <div style={{ padding: "0 16px 16px", fontFamily: FONT_MONO, color: C.text }}>
-      {/* REGIME BANNER */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "8px 14px",
-          marginBottom: 12,
-          background: `${regimeColor(latest.regime)}22`,
-          border: `1px solid ${regimeColor(latest.regime)}`,
-          borderRadius: 3,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "baseline", gap: 14, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 10, color: C.textDim, letterSpacing: 1.5 }}>REGIME</span>
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 1.8, color: regimeColor(latest.regime) }}>
-            {latest.regime}
-          </span>
-          <span style={{ fontSize: 11, color: C.text, fontWeight: 600 }}>
-            SCORE {latest.score >= 0 ? "+" : ""}{latest.score} / 4
-          </span>
-        </div>
-        <span style={{ fontSize: 10, color: C.textDim, letterSpacing: 1 }}>as of {latest.asof}</span>
+    <div className="tl-stack tl-first">
+      <State slot={slot}><Pill kind={regimeLamp(latest.regime)}>{say(latest.regime)}</Pill><span>Score <b className="tl-num">{scoreOf(latest.score)} / 4</b></span><span>As of {day(latest.asof)}</span></State>
+
+      <Section title="Earnings regime" sub="S&P 500 earnings per share, estimates and what analysts do with them">
+        <Stats min={132}>
+          <Stat label="CY1 EPS" value={fmtUsd(latest.eps_cny)} sub={`${fmtPct(latest.eps_cny_yoy)} YoY`} tone={latest.eps_cny_yoy == null || latest.eps_cny_yoy > 0 ? undefined : "dim"} />
+          <Stat label="CY2 EPS" value={fmtUsd(latest.eps_ny)} sub="Next calendar year, blended" />
+          <Stat label="Quarterly EPS" value={fmtUsd(latest.eps_q)} sub={`${fmtPct(latest.eps_q_yoy)} YoY`} tone={latest.eps_q_yoy == null || latest.eps_q_yoy > 0 ? undefined : "dim"} />
+          <Stat label="Revisions breadth" value={latest.rev_breadth != null ? latest.rev_breadth.toFixed(1) : "—"} tone={latest.rev_breadth != null && latest.rev_breadth_baseline_52w != null && latest.rev_breadth < latest.rev_breadth_baseline_52w ? "dim" : undefined}
+            sub={breadthVsMedian != null ? `${breadthVsMedian > 0 ? "+" : ""}${breadthVsMedian.toFixed(1)} points vs median` : "—"} />
+          <Stat label="TTM EPS" value={fmtUsd(latest.eps_ttm)} sub="Trailing 12 months" />
+          <Stat label="Regime score" value={`${scoreOf(latest.score)} / 4`} tone={latest.score >= 2 ? "lit" : latest.score >= 0 ? undefined : "dim"} sub="Composite of 4 factors" />
+        </Stats>
+      </Section>
+
+      <Section title="Earnings growth against revisions breadth" sub={heroData.length ? `Weekly, from ${heroData[0].dateObj.getFullYear()} to today` : "Weekly"}
+        aside={<Range options={["1Y", "5Y", "10Y", "MAX"]} value={equityChartRange} onChange={setEquityChartRange} />}>
+        <TimeChart dates={hero.map((r) => r.date)} height={330} label="Earnings growth against revisions breadth" bands={recessionBandsForSeries(hero)}
+          keyItems={[{ name: "Blended CY EPS, YoY", value: fmtPct(latest.eps_cny_yoy), tone: "light", lit: true }, { name: "Revisions breadth, right scale", value: latest.rev_breadth != null ? latest.rev_breadth.toFixed(1) : "—", tone: "text" }, { name: "NBER recession", shape: "band" }]}
+          panels={[{ domain: cover([-50, 50], [growth]), ticks: [-50, -25, 0, 25, 50], format: (v) => `${v}%`, right: { domain: cover([10, 70], [breadth]), ticks: [10, 25, 40, 55, 70], format: String }, lines: [
+            { name: "Revisions breadth", values: breadth, tone: "text", right: true, gaps: true, width: 1.2, end: "" }, { name: "Blended CY EPS, YoY", values: growth, tone: "light", fish: true, gaps: true, end: "" }] }]}
+          tip={(i) => ({ rows: [["Blended CY EPS, YoY", growth[i] == null ? "—" : fmtPct(growth[i], 1), true], ["Revisions breadth", breadth[i] == null ? "—" : breadth[i].toFixed(1)]] })} />
+        <ZoomSlider totalCount={heroData.length} zoomStart={a} zoomEnd={b} onChange={(x, y) => setZoom({ of: heroData, a: x, b: y })} dates={heroData.map((r) => r.date)} />
+      </Section>
+
+      <div className="tl-cols" style={{ "--cols": "minmax(0, 1fr) minmax(0, 1fr)" }}>
+        <Section title="Quarterly EPS" sub="Change on the year" note={<>Now <b>{fmtPct(latest.eps_q_yoy)}</b>{qChg3m != null && <>, <b>{qChg3m >= 0 ? "+" : ""}{qChg3m.toFixed(2)} points</b> over 3 months</>}.</>}>
+          <TimeChart dates={series.map((r) => r.date)} height={210} label="Quarterly EPS, change on the year" bands={recessionBands}
+            panels={[{ domain: cover([-80, 80], [quarterly]), ticks: [-80, -40, 0, 40, 80], format: (v) => `${v}%`, lines: [{ name: "Quarterly EPS", values: quarterly, tone: "light", fish: true, gaps: true, end: latest.eps_q_yoy == null ? "" : fmtPct(latest.eps_q_yoy, 1) }] }]}
+            tip={(i) => ({ rows: [["Quarterly EPS, YoY", quarterly[i] == null ? "—" : fmtPct(quarterly[i]), true]] })} />
+        </Section>
+
+        <Section title="EPS estimates, rebased" sub="Last 24 months, start at 100">
+          <TimeChart dates={forwardEpsRebased.map((r) => r.date)} height={240} label="EPS estimates, rebased to 100"
+            panels={[{ domain: extent(LINES.map(([k]) => forwardEpsRebased.map((r) => r[k])), 0.06), count: 4, format: String, rules: [{ y: 100 }], lines: LINES.map(([k, name, tone]) => ({ name, values: forwardEpsRebased.map((r) => r[k]), tone, fish: tone === "light", dots: k === "r_ttm", end: change(lastRebased[k]) })) }]}
+            tip={(i) => ({ rows: [...LINES].reverse().map(([k, name, tone]) => [name, forwardEpsRebased[i][k] == null ? "—" : forwardEpsRebased[i][k].toFixed(1), tone === "light"]) })} />
+        </Section>
       </div>
 
-      {/* KPI STRIP */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 8, marginBottom: 12 }}>
-        <StatTile
-          label="CY1 EPS"
-          value={fmtUsd(latest.eps_cny)}
-          sub={fmtPct(latest.eps_cny_yoy) + " YoY"}
-          color={latest.eps_cny_yoy == null ? C.text : latest.eps_cny_yoy > 0 ? C.green : C.red}
-        />
-        <StatTile
-          label="CY2 EPS"
-          value={fmtUsd(latest.eps_ny)}
-          sub="next CY · blended"
-          color={C.text}
-        />
-        <StatTile
-          label="Q EPS"
-          value={fmtUsd(latest.eps_q)}
-          sub={fmtPct(latest.eps_q_yoy) + " YoY"}
-          color={latest.eps_q_yoy == null ? C.text : latest.eps_q_yoy > 0 ? C.green : C.red}
-        />
-        <StatTile
-          label="REV BREADTH"
-          value={latest.rev_breadth != null ? latest.rev_breadth.toFixed(1) : "—"}
-          sub={breadthVsMedian != null
-            ? `${breadthVsMedian > 0 ? "+" : ""}${breadthVsMedian.toFixed(1)}pp vs median`
-            : "—"}
-          color={breadthTone}
-        />
-        <StatTile
-          label="TTM EPS"
-          value={fmtUsd(latest.eps_ttm)}
-          sub="trailing 12m"
-          color={C.text}
-        />
-        <Panel
-          style={{
-            background: C.bg,
-            border: `1px solid ${scoreColor(latest.score)}`,
-            padding: "8px 10px",
-            borderRadius: 3,
-          }}
-        >
-          <div style={{ fontSize: 9, color: C.textDim, letterSpacing: 1.5 }}>REGIME SCORE</div>
-          <div style={{ fontSize: 18, color: scoreColor(latest.score), fontWeight: 700, letterSpacing: 0.2, marginTop: 2, lineHeight: 1 }}>
-            {latest.score >= 0 ? "+" : ""}{latest.score} / 4
-          </div>
-          <div style={{ fontSize: 9, color: C.textDim, marginTop: 3 }}>composite</div>
-        </Panel>
-      </div>
-
-      {/* HERO CHART — CY BLENDED EPS YoY% × REVISIONS BREADTH (dual y-axis + range zoom) */}
-      <Panel style={{ marginBottom: 12 }}>
-        {/* Title bar: title | range pills | dynamic subtitle */}
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 10, gap: 12 }}>
-          <span style={{ fontSize: 11, color: C.amber, letterSpacing: 1.5, fontWeight: 600 }}>
-            ▸ CY BLENDED EPS YoY% × REVISIONS BREADTH
-          </span>
-          <div style={{ display: "flex", gap: 4 }}>
-            {["1Y", "5Y", "10Y", "MAX"].map((r) => (
-              <Pill key={r} active={equityChartRange === r} onClick={() => setEquityChartRange(r)}>{r}</Pill>
-            ))}
-          </div>
-          <span style={{ fontSize: 9, color: C.textDim, letterSpacing: 1 }}>{heroSubText}</span>
-        </div>
-        <ResponsiveContainer width="100%" height={310}>
-          {/* margin.right widened to keep the latest-value labels from being clipped.
-              XAxis dataKey is `date` (unique ISO per row), not `label`, so
-              ReferenceArea can position cleanly without duplicate-category collisions. */}
-          <ComposedChart data={heroData} margin={{ top: 4, right: 56, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={C.grid} strokeDasharray="2 4" />
-            <XAxis dataKey="date" ticks={heroDateTicks} tickFormatter={heroXTickFormatter} tick={{ fontSize: 9, fill: C.textDim }} stroke={C.panelEdge} interval={0} />
-            <YAxis yAxisId="left"  tick={{ fontSize: 9, fill: C.cyan }}  stroke={C.panelEdge} width={36} domain={[-50, 50]} ticks={[-50, -25, 0, 25, 50]} allowDataOverflow={false} />
-            <YAxis yAxisId="right" tick={{ fontSize: 9, fill: C.amber }} stroke={C.panelEdge} width={32} orientation="right" domain={[10, 70]}  ticks={[10, 25, 40, 55, 70]}    allowDataOverflow={false} />
-            <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: C.text }} labelFormatter={heroTooltipLabelFormatter} />
-            {/* Recession bands BEFORE the lines so they paint underneath. */}
-            {recessionBands.map((b, i) => (
-              <ReferenceArea
-                key={i}
-                yAxisId="left"
-                x1={b.date1}
-                x2={b.date2}
-                y1={-50}
-                y2={50}
-                fill="rgba(255, 82, 82, 0.10)"
-                stroke="none"
-                ifOverflow="extendDomain"
-              />
-            ))}
-            <ReferenceLine yAxisId="left"  y={0}  stroke={C.textDim}  strokeDasharray="3 3" />
-            <ReferenceLine yAxisId="right" y={40} stroke={C.textMute} strokeDasharray="3 3" />
-            <Line yAxisId="left"  type="monotone" dataKey="eps_cny_yoy" stroke={C.cyan}  strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false} label={renderLastLabel(C.cyan,  "%")} />
-            <Line yAxisId="right" type="monotone" dataKey="rev_breadth" stroke={C.amber} strokeWidth={1.5} strokeDasharray="4 2" dot={false} isAnimationActive={false} connectNulls={false} label={renderLastLabel(C.amber, "")} />
-            {/* Brush remounts on pill change (key={equityChartRange}) so its
-                window resets to span the new heroData; defaults to full range. */}
-            <Brush
-              key={equityChartRange}
-              dataKey="date"
-              height={26}
-              stroke={C.amber}
-              fill="rgba(13, 15, 20, 0.6)"
-              travellerWidth={8}
-              tickFormatter={heroBrushTickFormatter}
-            />
-          </ComposedChart>
-        </ResponsiveContainer>
-        <div style={{ display: "flex", gap: 14, marginTop: 8, fontSize: 10, flexWrap: "wrap" }}>
-          <Legend color={C.cyan}  label="CY BLENDED EPS YoY%" value={fmtPct(latest.eps_cny_yoy)} bold />
-          <Legend color={C.amber} label="REV BREADTH (rhs)"   value={latest.rev_breadth != null ? latest.rev_breadth.toFixed(1) : "—"} bold dashed />
-        </div>
-      </Panel>
-
-      {/* QUARTERLY EPS YoY% — full width (breadth panel was removed; breadth is on hero) */}
-      <Panel style={{ marginBottom: 12 }}>
-        <PanelTitle sub="quarterly · YoY">▸ QUARTERLY EPS — % CHG YoY</PanelTitle>
-        <ResponsiveContainer width="100%" height={180}>
-          <LineChart data={series} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={C.grid} strokeDasharray="2 4" />
-            <XAxis dataKey="label" ticks={fullSeriesTicks} tick={{ fontSize: 9, fill: C.textDim }} stroke={C.panelEdge} interval={0} />
-            <YAxis tick={{ fontSize: 9, fill: C.textDim }} stroke={C.panelEdge} width={36} domain={[-80, 80]} />
-            <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: C.text }} />
-            <ReferenceLine y={0} stroke={C.textDim} strokeDasharray="3 3" />
-            {recessionBands.map((b, i) => (
-              <ReferenceArea key={i} x1={b.l1} x2={b.l2} fill="rgba(255,82,82,0.06)" stroke="none" />
-            ))}
-            <Line type="monotone" dataKey="eps_q_yoy" stroke={C.green} strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls={false} />
-          </LineChart>
-        </ResponsiveContainer>
-        <div style={{ marginTop: 6, fontSize: 9, color: C.textDim, letterSpacing: 0.5 }}>
-          Current:{" "}
-          <span style={{ color: latest.eps_q_yoy != null && latest.eps_q_yoy >= 0 ? C.green : C.red, fontWeight: 600 }}>
-            {fmtPct(latest.eps_q_yoy)}
-          </span>
-          {qChg3m != null && (
-            <>
-              {"  ·  3m chg: "}
-              <span style={{ color: qChg3m >= 0 ? C.green : C.red, fontWeight: 600 }}>
-                {qChg3m >= 0 ? "+" : ""}{qChg3m.toFixed(2)}pp
-              </span>
-            </>
-          )}
-        </div>
-      </Panel>
-
-      {/* REGIME COMPOSITE */}
-      <Panel style={{ marginBottom: 12 }}>
-        <PanelTitle sub="4 factors · monthly history">▸ REGIME COMPOSITE — 4-FACTOR SCORE</PanelTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 14 }}>
-          {factorDefs.map((f) => {
-            const v = latest.components?.[f.key] ?? 0;
-            const c = componentColor(v);
-            const mark = v === 1 ? "✓" : v === -1 ? "✗" : "·";
-            return (
-              <div key={f.key} style={{ background: C.bg, border: `1px solid ${C.panelEdge}`, padding: "8px 10px", borderRadius: 3 }}>
-                <div style={{ fontSize: 9, color: C.textDim, letterSpacing: 1.5 }}>{f.name}</div>
-                <div style={{ fontSize: 18, color: c, fontWeight: 700, marginTop: 2, lineHeight: 1 }}>
-                  {v > 0 ? "+1" : v < 0 ? "−1" : "0"}
-                </div>
-                <div style={{ fontSize: 8, color: C.textMute, marginTop: 4, letterSpacing: 0.5 }}>
-                  trigger: {f.desc} <span style={{ color: c }}>{mark}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <div>
-          <div style={{ fontSize: 9, color: C.textDim, letterSpacing: 1.4, marginBottom: 4 }}>
-            24M SCORE HISTORY · monthly
-          </div>
-          <div style={{ display: "flex", gap: 2, alignItems: "center" }}>
-            {scoreHistory.map((r, i) => {
-              const s = r.score ?? 0;
-              const intensity = Math.min(0.85, 0.18 + Math.abs(s) * 0.16);
-              const bg = s > 0 ? `rgba(0,200,83,${intensity})`
-                       : s < 0 ? `rgba(255,82,82,${intensity})`
-                       : `rgba(90,94,106,0.25)`;
-              return (
-                <div
-                  key={i}
-                  title={`${r.label} · score ${s >= 0 ? "+" : ""}${s}`}
-                  style={{ width: 14, height: 20, background: bg, border: `1px solid ${C.panelEdge}`, borderRadius: 1 }}
-                />
-              );
+      <Section title="Regime score" sub="4 factors, each worth one point for or against">
+        <div className="tl-cols" style={{ "--cols": "minmax(0, 1fr) minmax(0, 1fr)" }}>
+          <Stats min={124} bare>
+            {factorDefs.map((f) => {
+              const v = latest.components?.[f.key] ?? 0;
+              return <Stat key={f.key} label={f.name} value={<span className="factor"><Lamp kind={factorLamp(v)} />{v > 0 ? "+1" : v < 0 ? "-1" : "0"}</span>} tone={v < 0 ? "dim" : undefined} sub={f.desc} />;
             })}
+          </Stats>
+          <div>
+            <h3 className="tl-h3" style={{ marginBottom: 6 }}>The last 24 months<span className="tl-sub">Score at the end of each</span></h3>
+            <TimeChart dates={scoreHistory.map((r) => r.date.slice(0, 7))} height={170} label="Regime score at the end of each month"
+              panels={[{ domain: [-4.4, 4.4], ticks: [-4, -2, 0, 2, 4], format: (v) => (v > 0 ? `+${v}` : String(v)), bars: [{ values: scores, fill: 0.7, tone: (v, i) => (i === scores.length - 1 ? "light" : v > 0 ? "g2" : "g3") }], marks: scores.map((v, i) => ({ v, i })).filter((s) => s.v === 0).map((s) => ({ i: s.i, y: 0, kind: s.i === scores.length - 1 ? "on" : "dot", r: 3.4 })) }]}
+              tip={(i) => ({ head: month(scoreHistory[i].date), rows: [["Score", scoreOf(scores[i]), i === scores.length - 1]] })} />
           </div>
-          {scoreHistory.length > 0 && (
-            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4, fontSize: 8, color: C.textMute, letterSpacing: 0.5 }}>
-              <span>{scoreHistory[0].label}</span>
-              <span>{scoreHistory[scoreHistory.length - 1].label}</span>
-            </div>
-          )}
         </div>
-      </Panel>
-
-      {/* FORWARD EPS LEVELS — REBASED */}
-      <Panel>
-        <PanelTitle sub="last 24 months · base 100">▸ FORWARD EPS LEVELS — REBASED 100</PanelTitle>
-        <ResponsiveContainer width="100%" height={200}>
-          <LineChart data={forwardEpsRebased} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke={C.grid} strokeDasharray="2 4" />
-            <XAxis dataKey="label" ticks={rebaseTicks} tick={{ fontSize: 9, fill: C.textDim }} stroke={C.panelEdge} interval={0} />
-            <YAxis tick={{ fontSize: 9, fill: C.textDim }} stroke={C.panelEdge} width={36} domain={["dataMin - 2", "dataMax + 2"]} />
-            <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: C.text }} />
-            <ReferenceLine y={100} stroke={C.textDim} strokeDasharray="3 3" />
-            <Line type="monotone" dataKey="r_cy"  stroke={C.cyan}    strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls />
-            <Line type="monotone" dataKey="r_ny"  stroke={C.amber}   strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} connectNulls />
-            <Line type="monotone" dataKey="r_q"   stroke={C.green}   strokeWidth={1.5} dot={false} isAnimationActive={false} connectNulls />
-            <Line type="monotone" dataKey="r_ttm" stroke={C.magenta} strokeWidth={1.5} strokeDasharray="4 3" dot={false} isAnimationActive={false} connectNulls />
-          </LineChart>
-        </ResponsiveContainer>
-        <div style={{ display: "flex", gap: 14, marginTop: 8, fontSize: 10, flexWrap: "wrap" }}>
-          <Legend color={C.cyan}    label="CY"  value={lastRebased.r_cy  != null ? `${(lastRebased.r_cy  - 100).toFixed(1)}%` : "—"} />
-          <Legend color={C.amber}   label="NY"  value={lastRebased.r_ny  != null ? `${(lastRebased.r_ny  - 100).toFixed(1)}%` : "—"} dashed />
-          <Legend color={C.green}   label="Q"   value={lastRebased.r_q   != null ? `${(lastRebased.r_q   - 100).toFixed(1)}%` : "—"} />
-          <Legend color={C.magenta} label="TTM" value={lastRebased.r_ttm != null ? `${(lastRebased.r_ttm - 100).toFixed(1)}%` : "—"} dashed />
-        </div>
-      </Panel>
+      </Section>
     </div>
   );
 }
