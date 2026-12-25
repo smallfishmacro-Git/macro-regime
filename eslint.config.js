@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'src/taillight']), // src/taillight: copies, linted where they come from
   {
     files: ['**/*.{js,jsx}'],
     extends: [

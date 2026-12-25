@@ -1,0 +1,14 @@
+/* What only the Macro regime page has. Everything shared is in taillight/taillight.css. */
+.state-slot { display: contents; }
+.tl-state:has(> .state-slot:empty) { display: none; }
+.index-text { margin: 2px 0 20px; }
+.index-choices { display: flex; flex-wrap: wrap; gap: 6px 26px; }
+.parts td:nth-child(2) { width: 34%; vertical-align: middle; }
+.inputs td:nth-child(5) { width: 24%; vertical-align: middle; }
+.factor { display: inline-flex; align-items: center; gap: 9px; }
+.fact-from { margin-left: 10px; color: var(--tl-quiet); font-weight: 490; }
+@media (max-width: 760px) {
+  .parts tbody th, .inputs tbody th { position: static; white-space: normal; }
+  .inputs :is(thead th, td):nth-child(5) { display: none; } /* the bar says what the z next to it says */
+  .inputs :is(th, td) { padding-left: 6px; padding-right: 6px; }
+}

@@ -1,8 +1,8 @@
-import React, { useState, useMemo, useEffect } from "react";
-import {
-  ResponsiveContainer, ComposedChart, Area, Line, XAxis, YAxis,
-  CartesianGrid, Tooltip, ReferenceArea, ReferenceLine, ReferenceDot, Brush
-} from "recharts";
+import { useState, useMemo, useEffect } from "react";
+import { month } from "../taillight/tokens.js";
+import { Bar, Note, Section } from "../taillight/ui.jsx";
+import { Lanes } from "../taillight/chart.jsx";
+import { BenchmarkChart, IndexHead, SmallChart } from "./index-parts.jsx";
 
 /* =====================================================================
    INFLATION TAB  —  U.S. Inflation Momentum & Impulse Index
@@ -12,17 +12,7 @@ import {
    Accel; aggregated into a composite Impulse-z, a 0-100 Nowcast, breadth
    diffusion, and an adaptive-z regime.
    Drop-in for:  macro-regime/src/tabs/InflationTab.jsx
-   Same dark-terminal UI as EmploymentTab / HousingTab (JetBrains Mono).
    ===================================================================== */
-
-/* ---- Bloomberg / CFR-style dark terminal tokens (mirrors design-system) -- */
-const T = {
-  bg:"#000000", panel:"#0b0b0b", panel2:"#0d0d0d", border:"#1c1c1c",
-  grid:"#161616", text:"#dcdcdc", dim:"#737373", faint:"#3a3a3a",
-  amber:"#FFB000", green:"#16C784", red:"#FF433D", cyan:"#29D0D8",
-  rec:"rgba(140,140,140,0.16)",
-  mono:"'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
-};
 
 /* ---- Embedded DEMO scaffold ----------------------------------------
    History is synthetic but anchored to real inflation episodes (2008-09
@@ -89,69 +79,57 @@ function lastValid(rows, key){
   }
   return { v: vi>=0?rows[vi][key]:null, d: vi>=0?rows[vi].d:null, p: pi>=0?rows[pi][key]:null };
 }
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmtMon = d => { const [y,m]=d.split("-"); return MONTHS[+m-1]+"-"+y.slice(2); };
 
 const RANGES = [["1Y",12],["3Y",36],["5Y",60],["10Y",120],["MAX",9999]];
 
 /* right-axis benchmarks (composite impulse-z is always on the left) */
 const BENCH = {
-  cpi:  { key:"cpi",  name:"CPI YoY",        axis:"HEADLINE CPI YoY %", color:T.amber, reversed:false,
-           fmt:v=>PCT(v,1), dom:(mn,mx)=>[Math.min(Math.floor(mn-1),-1), Math.max(Math.ceil(mx+1),5)] },
-  core: { key:"core", name:"Core PCE YoY",   axis:"CORE PCE YoY %",     color:T.amber, reversed:false,
-           fmt:v=>PCT(v,1), dom:(mn,mx)=>[Math.min(Math.floor(mn-0.5),0), Math.max(Math.ceil(mx+0.5),3)] },
-  nc:   { key:"nc",   name:"Nowcast",        axis:"INFLATION NOWCAST 0-100", color:T.red, reversed:false,
+  cpi:  { key:"cpi",  name:"CPI YoY",        axis:"Headline CPI, YoY", reversed:false,
+           fmt:v=>PCT(v,1), tick:v=>v+"%", dom:(mn,mx)=>[Math.min(Math.floor(mn-1),-1), Math.max(Math.ceil(mx+1),5)] },
+  core: { key:"core", name:"Core PCE YoY",   axis:"Core PCE, YoY", reversed:false,
+           fmt:v=>PCT(v,1), tick:v=>v+"%", dom:(mn,mx)=>[Math.min(Math.floor(mn-0.5),0), Math.max(Math.ceil(mx+0.5),3)] },
+  nc:   { key:"nc",   name:"Nowcast",        axis:"Inflation nowcast, 0 to 100", reversed:false,
            fmt:v=>v.toFixed(0), dom:()=>[0,100] },
-  df:   { key:"df",   name:"Diffusion",      axis:"% INPUTS RISING", color:T.green, reversed:false,
-           fmt:v=>PCT(v,0), dom:()=>[0,100] },
+  df:   { key:"df",   name:"Diffusion",      axis:"Inputs rising", reversed:false,
+           fmt:v=>PCT(v,0), tick:v=>v+"%", dom:()=>[0,100] },
 };
 
-function recRuns(rows){
-  const out=[]; let st=null;
-  rows.forEach((r,i)=>{
-    if(r.r===1 && st===null) st=r.d;
-    if(r.r===0 && st!==null){ out.push([st, rows[i-1].d]); st=null; }
-  });
-  if(st!==null) out.push([st, rows[rows.length-1].d]);
-  return out;
-}
-
-/* regime on composite impulse-z.  red = inflation pressure building,
-   green = disinflation, amber = neutral (matches the dashboard coding). */
+/* regime on composite impulse-z.  kind is the lamp: ring = inflation pressure building,
+   on = disinflation, armed = neutral. */
 function regimeOf(s, b){
   const c = s[s.length-1].c;
   const c3 = s.length>3 ? c - s[s.length-4].c : 0;
-  if(c >= b.hot)        return {label:"INFLATING",     color:T.red,   note:"Impulse hot · broad price acceleration"};
-  if(c >= b.neutral_hi) return {label:"REFLATING",     color:T.red,   note:"Momentum turning up from neutral"};
+  if(c >= b.hot)        return {label:"Inflating",     kind:"ring",   note:"The impulse is hot, prices accelerate broadly"};
+  if(c >= b.neutral_hi) return {label:"Reflating",     kind:"ring",   note:"Momentum turning up from neutral"};
   if(c >  b.neutral_lo) return c3>0
-       ? {label:"NEUTRAL · FIRMING", color:T.amber, note:"In-band, but impulse rising"}
-       : {label:"NEUTRAL",            color:T.amber, note:"Impulse near zero · no clear trend"};
-  if(c >  b.cold)       return {label:"DISINFLATING",  color:T.green, note:"Momentum easing below neutral"};
-  return {label:"DEFLATION RISK", color:T.green, note:"Impulse deeply negative"};
+       ? {label:"Neutral, firming", kind:"armed", note:"Within the band, but the impulse is rising"}
+       : {label:"Neutral",            kind:"armed", note:"The impulse is near zero, without a clear trend"};
+  if(c >  b.cold)       return {label:"Disinflating",  kind:"on", note:"Momentum easing below neutral"};
+  return {label:"Deflation risk", kind:"on", note:"The impulse is deeply negative"};
 }
 
-/* ---- regime background shading ------------------------------------------
-   classify each month by the composite impulse-z, then paint the chart
-   background by regime over time (red = inflation pressure, amber = neutral,
-   green = disinflation). Mirrors how NBER recessions are shaded. */
-function regimeColorAt(c, b){
+/* ---- regimes over time ------------------------------------------------
+   classify each month by the composite impulse-z; every regime has its own
+   lane under the chart. */
+const REGIMES = [{ id:"inflating", name:"Inflating" }, { id:"neutral", name:"Neutral" }, { id:"disinflating", name:"Disinflating" }];
+function regimeAt(c, b){
   if(c==null || Number.isNaN(c)) return null;
-  if(c >= b.neutral_hi) return T.red;     // INFLATING / REFLATING
-  if(c >  b.neutral_lo) return T.amber;   // NEUTRAL
-  return T.green;                          // DISINFLATING / DEFLATION RISK
+  if(c >= b.neutral_hi) return "inflating";     // inflating / reflating
+  if(c >  b.neutral_lo) return "neutral";
+  return "disinflating";                        // disinflating / deflation risk
 }
-/* group consecutive same-regime months into [x0,x1,color] runs. runs shorter
-   than MIN_RUN months are absorbed into the previous run so the ribbon reads
+/* group consecutive same-regime months into runs [first row, last row, regime]. runs shorter
+   than MIN_RUN months are absorbed into the previous run so the lanes read
    as regimes rather than month-to-month flicker around the band edges. */
-function regimeBands(rows, b, MIN_RUN=3){
-  const raw=[]; let start=null, col=null, len=0;
+function regimeRuns(rows, b, MIN_RUN=3){
+  const raw=[]; let start=0, reg=null, len=0;
   rows.forEach((r,i)=>{
-    const cc=regimeColorAt(r.c, b);
-    if(col===null){ start=r.d; col=cc; len=1; }
-    else if(cc===col){ len++; }
-    else { raw.push({x0:start, x1:rows[i-1].d, col, len}); start=r.d; col=cc; len=1; }
+    const now=regimeAt(r.c, b);
+    if(reg===null){ start=i; reg=now; len=1; }
+    else if(now===reg){ len++; }
+    else { raw.push({x0:start, x1:i-1, reg, len}); start=i; reg=now; len=1; }
   });
-  if(col!==null && rows.length) raw.push({x0:start, x1:rows[rows.length-1].d, col, len});
+  if(reg!==null && rows.length) raw.push({x0:start, x1:rows.length-1, reg, len});
   const merged=[];
   raw.forEach(run=>{
     if(merged.length && run.len < MIN_RUN) merged[merged.length-1].x1 = run.x1;
@@ -159,80 +137,28 @@ function regimeBands(rows, b, MIN_RUN=3){
   });
   return merged;
 }
+/* the regime of every month, after the short runs are absorbed */
+function regimeOfMonths(rows, b){
+  const out = rows.map(()=>null);
+  regimeRuns(rows, b).forEach(run=>{ for(let i=run.x0;i<=run.x1;i++) out[i]=run.reg; });
+  return out;
+}
 
 function narrative(data){
   const s=data.series, last=s[s.length-1], prev=s[s.length-2];
   const dir = last.c>prev.c ? "rose to" : last.c<prev.c ? "eased to" : "held at";
   const rising = Math.round(last.df/100*13);
   const cpiL = lastValid(s,"cpi"), coreL = lastValid(s,"core");
-  return `Inflation impulse-z ${dir} ${SP(last.c)} in ${fmtMon(last.d)}, with the 0-100 nowcast at `
+  return `Inflation impulse-z ${dir} ${SP(last.c)} in ${month(last.d)}, with the nowcast (0 to 100) at `
        + `${last.nc.toFixed(1)}. ${rising} of 13 inputs carry a positive impulse (diffusion ${last.df.toFixed(0)}%). `
        + `Realized headline CPI is ${NN(cpiL.v)?cpiL.v.toFixed(1)+"%":"n/a"} and core PCE `
        + `${NN(coreL.v)?coreL.v.toFixed(1)+"%":"n/a"}.`;
 }
 
-/* ---- tiny UI atoms -------------------------------------------------- */
-function Stat({label, value, sub, color, deltaTxt, deltaColor}){
-  return (
-    <div style={{background:T.panel, border:`1px solid ${T.border}`, padding:"11px 13px", flex:1, minWidth:140}}>
-      <div style={{color:T.dim, fontSize:9.5, letterSpacing:1.4, textTransform:"uppercase"}}>{label}</div>
-      <div style={{display:"flex", alignItems:"baseline", gap:8, marginTop:5}}>
-        <div style={{color:color||T.text, fontSize:22, fontWeight:700, lineHeight:1}}>{value}</div>
-        {deltaTxt!=null && <div style={{color:deltaColor, fontSize:11, fontWeight:600}}>{deltaTxt}</div>}
-      </div>
-      {sub && <div style={{color:T.dim, fontSize:9.5, marginTop:5, letterSpacing:0.4}}>{sub}</div>}
-    </div>
-  );
-}
-function Pill({active, onClick, children}){
-  return (
-    <button onClick={onClick} style={{
-      background: active?T.cyan:"transparent", color: active?"#000":T.dim,
-      border:`1px solid ${active?T.cyan:T.border}`, fontFamily:T.mono, fontSize:10.5,
-      fontWeight:600, letterSpacing:0.6, padding:"3px 10px", cursor:"pointer"}}>
-      {children}
-    </button>
-  );
-}
-function ChartTip({active, payload, label, bench}){
-  if(!active||!payload||!payload.length) return null;
-  const row = payload[0] && payload[0].payload;
-  if(!row) return null;
-  const b = BENCH[bench];
-  return (
-    <div style={{background:"#000", border:`1px solid ${T.faint}`, padding:"8px 10px", fontFamily:T.mono, fontSize:11}}>
-      <div style={{color:T.text, fontWeight:700, marginBottom:5}}>{fmtMon(label)}{row.r?"  · recession":""}</div>
-      <Row k="Impulse z" v={SP(row.c)} c={row.c>=0?T.red:T.green}/>
-      <Row k={b.name} v={b.fmt(row[b.key])} c={b.color}/>
-      <Row k="Nowcast" v={row.nc.toFixed(0)} c={T.dim}/>
-      <Row k="Diffusion" v={row.df.toFixed(0)+"%"} c={T.dim}/>
-    </div>
-  );
-}
-const Row = ({k,v,c}) => (
-  <div style={{display:"flex", justifyContent:"space-between", gap:18}}>
-    <span style={{color:T.dim}}>{k}</span><span style={{color:c, fontWeight:600}}>{v}</span>
-  </div>
-);
-const Panel = ({title, right, children, pad=true}) => (
-  <div style={{background:T.panel2, border:`1px solid ${T.border}`}}>
-    {(title||right) &&
-      <div style={{display:"flex", justifyContent:"space-between", alignItems:"center",
-                   padding:"8px 12px", borderBottom:`1px solid ${T.border}`}}>
-        <div style={{color:T.text, fontSize:10.5, letterSpacing:1.4, textTransform:"uppercase"}}>{title}</div>
-        {right}
-      </div>}
-    <div style={{padding: pad?12:0}}>{children}</div>
-  </div>
-);
-const Lg = ({c,t,sq}) => (
-  <span style={{display:"inline-flex", alignItems:"center", gap:6}}>
-    <span style={{width:sq?9:13, height:sq?9:3, background:c, display:"inline-block"}}/>{t}
-  </span>
-);
+const GROUPS = { EXPECTATIONS:"Expectations", PRICES:"Prices", "WAGES/RENT":"Wages and rent", COMMODITIES:"Commodities", SURVEY:"Survey" };
 
 /* ===================================================================== */
-export default function InflationTab(){
+export default function InflationTab({ slot, turn }){
   const [data, setData] = useState(DEMO);
   const [bench, setBench] = useState("cpi");
   const [rangeI, setRangeI] = useState(4);   // default MAX
@@ -245,7 +171,7 @@ export default function InflationTab(){
       if(live && j && j.series && j.series.length) setData(j);
     }).catch(()=>{ /* keep DEMO */ });
     return ()=>{ live=false; };
-  },[]);
+  },[turn]);
 
   const S = data.series;
   const b = data.bands || BANDS;
@@ -259,271 +185,73 @@ export default function InflationTab(){
 
   /* axis domains */
   const cs = view.map(r=>r.c);
-  let lo=Math.min(...cs,0)-0.4, hi=Math.max(...cs,0)+0.4;
+  const lo=Math.min(...cs,0)-0.4, hi=Math.max(...cs,0)+0.4;
   const leftDom=[Math.floor(lo), Math.ceil(hi)];
   const bm=BENCH[bench];
   const bs=view.map(r=>r[bm.key]).filter(NN);
   const rightDom= bs.length ? bm.dom(Math.min(...bs), Math.max(...bs)) : [0,1];
 
-  /* x-axis year ticks */
-  const span=view.length;
-  const step= span<=40?1: span<=90?2: span<=200?5:10;
-  const ticks=view.filter(r=>r.d.endsWith("-01") && (+r.d.slice(0,4))%step===0).map(r=>r.d);
-
-  const runs=recRuns(view);
-  const regBands=regimeBands(view, b);
+  const regimes = useMemo(()=>{ const all=regimeOfMonths(view, b); return new Map(view.map((r,i)=>[r.d, all[i]])); }, [view, b]);
   const rising = Math.round(last.df/100*13);
 
   /* deltas */
   const c3 = S.length>3 ? last.c - S[S.length-4].c : 0;
   const dC=last.c-prev.c, dNc=last.nc-prev.nc, dDf=last.df-prev.df;
   const cpiNow = lastValid(S,"cpi"); const dCpi = (NN(cpiNow.v)&&NN(cpiNow.p))?cpiNow.v-cpiNow.p:NaN;
-  /* rising inflation = red; falling = green */
-  const dCol = (x, up_is_bad=true) => !NN(x)||x===0?T.dim : (up_is_bad? (x>0?T.red:T.green) : (x>0?T.green:T.red));
+  const pts = (v,dp=1) => (v>0?"+":"")+v.toFixed(dp)+" points";
+  const tip = r => [["Impulse z", SP(r.c), true], [bm.axis, NN(r[bm.key]) ? bm.fmt(r[bm.key]) : "n/a"], bm.key!=="nc" && ["Nowcast", r.nc.toFixed(0)], bm.key!=="df" && ["Diffusion", r.df.toFixed(0)+"%"]];
 
   return (
-    <div style={{background:T.bg, color:T.text, fontFamily:T.mono, padding:"16px 18px",
-                 minHeight:"100%", boxSizing:"border-box"}}>
+    <div className="tl-stack tl-first">
+      <IndexHead slot={slot} meta={data.meta} isDemo={isDemo} demoTitle="Made-up figures, shown until the live file loads" regime={reg} text={narrative(data)} figures={[
+        { label:"Inflation impulse, z", value:SP(last.c), tone:last.c>=0?undefined:"dim", sub:<><b>{SP(dC)}</b> on the month, standardized momentum of 13 inputs</> },
+        { label:"Impulse, 3M change", value:SP(c3), tone:c3>=0?undefined:"dim", sub:<><b>{c3>=0?"Firming":"Fading"}</b>, momentum of the momentum</> },
+        { label:"Diffusion", value:rising+"/13", sub:<><b>{pts(dDf,0)}</b>, {last.df.toFixed(0)}% of inputs rising</> },
+        { label:"Nowcast, 0 to 100", value:last.nc.toFixed(1), sub:<><b>{(dNc>0?"+":"")+dNc.toFixed(1)}</b>, a blend of level and impulse</> },
+        { label:"Headline CPI, YoY", value:NN(cpiNow.v)?cpiNow.v.toFixed(1)+"%":"n/a", sub:<><b>{NN(dCpi)?pts(dCpi):"—"}</b>, {cpiNow.d&&cpiNow.d!==last.d?`realized, as of ${month(cpiNow.d)}`:"realized, BLS through FRED"}</> },
+      ]}/>
 
-      {/* header */}
-      <div style={{display:"flex", justifyContent:"space-between", alignItems:"flex-start",
-                   borderBottom:`1px solid ${T.border}`, paddingBottom:12}}>
-        <div>
-          <div style={{display:"flex", alignItems:"center", gap:10}}>
-            <span style={{color:T.cyan, fontSize:15, fontWeight:700, letterSpacing:1.5}}>INFLATION</span>
-            <span style={{color:T.faint}}>·</span>
-            <span style={{color:T.text, fontSize:13, fontWeight:600, letterSpacing:0.5}}>{data.meta.title}</span>
-          </div>
-          <div style={{color:T.dim, fontSize:10.5, marginTop:5, letterSpacing:0.4}}>{data.meta.subtitle}</div>
-        </div>
-        <div style={{textAlign:"right"}}>
-          <div style={{display:"inline-flex", alignItems:"center", gap:8}}>
-            {isDemo &&
-              <span title="Synthetic scaffold — set DATA_URL to go live"
-                    style={{color:T.amber, border:`1px solid ${T.amber}`, fontSize:9, fontWeight:700,
-                            letterSpacing:1, padding:"2px 6px"}}>DEMO DATA</span>}
-            <span style={{background:reg.color, color:"#000", fontSize:11, fontWeight:700,
-                          letterSpacing:1, padding:"3px 10px"}}>{reg.label}</span>
-          </div>
-          <div style={{color:T.dim, fontSize:10, marginTop:6}}>AS OF {fmtMon(data.meta.as_of).toUpperCase()} · pub {data.meta.published}</div>
-        </div>
-      </div>
+      <BenchmarkChart rows={view} bench={bm} benchDomain={rightDom} benchLast={lastValid(view,bm.key).v} benches={BENCH} onBench={setBench} ranges={RANGES.map(r=>r[0])} range={RANGES[rangeI][0]} onRange={v=>setRangeI(RANGES.findIndex(r=>r[0]===v))}
+        index={{ name:"Impulse z", format:SP, domain:leftDom, rules:[{ y:b.hot, name:`Hot above ${b.hot}, cold below ${b.cold}` }, { y:b.cold }] }} tip={tip}
+        note={`The lanes show the regime of every month: inflating from ${b.neutral_hi}, disinflating from ${b.neutral_lo}, neutral in between. Runs shorter than 3 months count with the one before.`}>
+        {shown=><div style={{ marginTop:16 }}><Lanes label="Inflation regime of each month" dates={shown.map(r=>r.d)} states={shown.map(r=>regimes.get(r.d))} lanes={REGIMES} current={regimes.get(last.d)}/></div>}
+      </BenchmarkChart>
 
-      {/* narrative line */}
-      <div style={{color:T.text, fontSize:11.5, lineHeight:1.55, margin:"12px 0", opacity:0.92}}>
-        <span style={{color:reg.color, fontWeight:700}}>▍</span> {narrative(data)}
-        <span style={{color:T.dim}}>  {reg.note}.</span>
-      </div>
-
-      {/* KPI row */}
-      <div style={{display:"flex", gap:8, flexWrap:"wrap"}}>
-        <Stat label="Inflation Impulse z" value={SP(last.c)} color={last.c>=0?T.red:T.green}
-              sub="standardized 13-input momentum" deltaTxt={(dC>=0?"▲":"▼")+" "+Math.abs(dC).toFixed(2)+" MoM"} deltaColor={dCol(dC)}/>
-        <Stat label="Δ Impulse vs 3m" value={SP(c3)} color={c3>=0?T.red:T.green}
-              sub="momentum of the momentum" deltaTxt={c3>=0?"firming":"fading"} deltaColor={dCol(c3)}/>
-        <Stat label="Diffusion" value={rising+"/13"} color={T.text}
-              sub={last.df.toFixed(0)+"% of inputs rising"} deltaTxt={(dDf>0?"+":"")+dDf.toFixed(0)+" pp"} deltaColor={dCol(dDf)}/>
-        <Stat label="Nowcast · 0-100" value={last.nc.toFixed(1)} color={last.nc>=60?T.red:last.nc>=45?T.amber:T.green}
-              sub="level + impulse blend" deltaTxt={(dNc>0?"+":"")+dNc.toFixed(1)} deltaColor={dCol(dNc)}/>
-        <Stat label="Headline CPI YoY" value={NN(cpiNow.v)?cpiNow.v.toFixed(1)+"%":"n/a"} color={T.amber}
-              sub={cpiNow.d&&cpiNow.d!==last.d?`realized · as of ${fmtMon(cpiNow.d)}`:"realized · BLS / FRED"}
-              deltaTxt={NN(dCpi)?((dCpi>0?"+":"")+dCpi.toFixed(1)+" pp"):"—"} deltaColor={dCol(dCpi)}/>
-      </div>
-
-      {/* hero chart */}
-      <div style={{marginTop:14}}>
-        <Panel
-          title={"INFLATION IMPULSE-Z  vs  "+bm.name}
-          right={
-            <div style={{display:"flex", gap:14, alignItems:"center"}}>
-              <div style={{display:"flex", gap:5}}>
-                {Object.keys(BENCH).map(k=>
-                  <Pill key={k} active={bench===k} onClick={()=>setBench(k)}>{BENCH[k].name}</Pill>)}
-              </div>
-              <span style={{width:1, height:16, background:T.border}}/>
-              <div style={{display:"flex", gap:5}}>
-                {RANGES.map((r,i)=><Pill key={r[0]} active={rangeI===i} onClick={()=>setRangeI(i)}>{r[0]}</Pill>)}
-              </div>
-            </div>
-          }>
-          {/* legend */}
-          <div style={{display:"flex", gap:14, padding:"2px 2px 10px", fontSize:10, color:T.dim, flexWrap:"wrap", alignItems:"center"}}>
-            <Lg c={T.cyan} t="impulse z (left)"/>
-            <Lg c={bm.color} t={bm.axis+" (right)"}/>
-            <Lg c={T.rec} t="NBER recession" sq/>
-            <span style={{color:T.faint}}>regime:</span>
-            <Lg c={T.red} t="inflating" sq/>
-            <Lg c={T.amber} t="neutral" sq/>
-            <Lg c={T.green} t="disinflating" sq/>
-            <span style={{marginLeft:"auto", color:T.faint}}>hot &gt; {b.hot} · cold &lt; {b.cold}</span>
-          </div>
-          <ResponsiveContainer width="100%" height={380}>
-            <ComposedChart data={view} margin={{top:8,right:58,left:4,bottom:4}}>
-              <defs>
-                <linearGradient id="ciFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%"  stopColor={T.cyan} stopOpacity={0.28}/>
-                  <stop offset="100%" stopColor={T.cyan} stopOpacity={0.02}/>
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke={T.grid} strokeDasharray="2 4" vertical={false}/>
-              {/* regime background ribbon (red = inflation pressure, amber = neutral, green = disinflation) */}
-              {regBands.map((g,i)=> g.col &&
-                <ReferenceArea key={"reg"+i} x1={g.x0} x2={g.x1} yAxisId="left"
-                               fill={g.col} fillOpacity={g.col===T.amber?0.06:0.11} strokeOpacity={0}/>)}
-              {/* NBER recession (gray, layered on top of the regime tint) */}
-              {runs.map(([x0,x1],i)=>
-                <ReferenceArea key={i} x1={x0} x2={x1} yAxisId="left" fill={T.rec} fillOpacity={1} strokeOpacity={0}/>)}
-              {/* threshold lines */}
-              <ReferenceLine yAxisId="left" y={0} stroke={T.faint} strokeDasharray="3 3"/>
-              <ReferenceLine yAxisId="left" y={b.hot}  stroke={T.red}   strokeOpacity={0.45} strokeDasharray="4 4"/>
-              <ReferenceLine yAxisId="left" y={b.cold} stroke={T.green} strokeOpacity={0.40} strokeDasharray="4 4"/>
-
-              <XAxis dataKey="d" ticks={ticks} tickFormatter={d=>d.slice(0,4)}
-                     tick={{fill:T.dim, fontSize:10}} stroke={T.border} minTickGap={10}/>
-              <YAxis yAxisId="left" domain={leftDom} tick={{fill:T.cyan, fontSize:10}} stroke={T.border}
-                     width={34} label={{value:"z", angle:-90, position:"insideLeft", fill:T.dim, fontSize:9, dy:10}}/>
-              <YAxis yAxisId="right" orientation="right" domain={rightDom} reversed={bm.reversed}
-                     tickFormatter={bm.fmt} tick={{fill:bm.color, fontSize:10}} stroke={T.border} width={48}/>
-
-              <Tooltip content={<ChartTip bench={bench}/>} cursor={{stroke:T.faint, strokeWidth:1}}/>
-
-              <Area  yAxisId="left"  type="monotone" dataKey="c" stroke={T.cyan} strokeWidth={1.6}
-                     fill="url(#ciFill)" dot={false} isAnimationActive={false} name="Impulse z"/>
-              <Line  yAxisId="right" type="monotone" dataKey={bm.key} stroke={bm.color} strokeWidth={1.4}
-                     dot={false} isAnimationActive={false} name={bm.name}/>
-
-              <ReferenceDot yAxisId="left" x={view[view.length-1].d} y={view[view.length-1].c} r={3} fill={T.cyan} stroke="#000"
-                            label={{value:SP(view[view.length-1].c), position:"left", fill:T.cyan, fontSize:11, fontWeight:700}}/>
-              {(()=>{ const be=lastValid(view,bm.key); return NN(be.v) && (
-                <ReferenceDot yAxisId="right" x={be.d} y={be.v} r={3} fill={bm.color} stroke="#000"
-                              label={{value:bm.fmt(be.v), position:"right", fill:bm.color, fontSize:11, fontWeight:700}}/>
-              ); })()}
-
-              <Brush dataKey="d" height={20} stroke={T.faint} fill="#070707"
-                     travellerWidth={8} tickFormatter={fmtMon}/>
-            </ComposedChart>
-          </ResponsiveContainer>
-        </Panel>
-      </div>
-
-      {/* lower grid: 13-input breadth + (nowcast mini, diffusion mini) */}
-      <div style={{display:"grid", gridTemplateColumns:"1.25fr 1fr", gap:12, marginTop:12}}>
-
-        {/* input breadth */}
-        <Panel title={"Input breadth · "+rising+"/13 rising"}
-               right={<span style={{color:T.dim, fontSize:9.5}}>impulse z · level · 3m / 12m %Δ</span>}>
-          <div style={{display:"grid", gridTemplateColumns:"1fr 1fr", gap:"9px 18px"}}>
-            {comps.map(c=>{
-              const pos=c.impulse>=0; const w=Math.min(Math.abs(c.impulse),4)/4*50;
-              return (
-                <div key={c.id}>
-                  <div style={{display:"flex", justifyContent:"space-between", alignItems:"baseline"}}>
-                    <span style={{color:T.text, fontSize:10.5}} title={c.fred}>
-                      {c.name} <span style={{color:c.accel>0?T.red:T.green, fontSize:9.5}} title="accel: 3m vs 12m">{c.accel>0?"↑":"↓"}</span>
-                    </span>
-                    <span style={{color:pos?T.red:T.green, fontSize:11, fontWeight:700}} title="impulse z">
-                      {SP(c.impulse)}
-                    </span>
-                  </div>
-                  {/* centered impulse bar (right = inflationary, left = disinflationary) */}
-                  <div style={{position:"relative", height:5, background:"#141414", marginTop:5}}>
-                    <div style={{position:"absolute", left:"50%", top:0, bottom:0, width:1, background:T.faint}}/>
-                    <div style={{position:"absolute", top:0, bottom:0, background:pos?T.red:T.green,
-                                 left: pos? "50%" : (50-w)+"%", width:w+"%", opacity:0.85}}/>
-                  </div>
-                  <div style={{color:T.faint, fontSize:8.5, marginTop:3, letterSpacing:0.3}}>
-                    {c.level.toFixed(2)}{c.unit==="%"?"%":""} · {SP(c.chg3,1)} / {SP(c.chg12,1)} · {c.group}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          {/* top drivers */}
-          <div style={{borderTop:`1px solid ${T.border}`, marginTop:11, paddingTop:9}}>
-            <div style={{color:T.dim, fontSize:9, letterSpacing:1.2, textTransform:"uppercase", marginBottom:6}}>Top impulse drivers (pts)</div>
-            <div style={{display:"flex", gap:14, flexWrap:"wrap"}}>
-              {drivers.map((d,i)=>(
-                <span key={i} style={{fontSize:10, color:T.text}}>
-                  <span style={{color:T.dim}}>{i+1}.</span> {d.name}
-                  <span style={{color:d.pts>=0?T.red:T.green, fontWeight:700, marginLeft:5}}>{SP(d.pts)}</span>
-                </span>
-              ))}
-            </div>
-          </div>
-          <div style={{borderTop:`1px solid ${T.border}`, marginTop:11, paddingTop:9,
-                       color:T.dim, fontSize:9.5, lineHeight:1.5}}>
-            Each input is standardized into an impulse z (rolling-history momentum).
-            <span style={{color:T.red}}> red</span> = inflationary contribution,
-            <span style={{color:T.green}}> green</span> = disinflationary.
-            ↑/↓ = accel (3m %Δ vs 12m %Δ).
-          </div>
-        </Panel>
-
-        <div style={{display:"flex", flexDirection:"column", gap:12}}>
-          {/* nowcast */}
-          <Panel title="Inflation nowcast · 0-100">
-            <ResponsiveContainer width="100%" height={132}>
-              <ComposedChart data={view} margin={{top:6,right:10,left:-18,bottom:0}}>
-                <defs>
-                  <linearGradient id="ncFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={T.red} stopOpacity={0.35}/>
-                    <stop offset="100%" stopColor={T.red} stopOpacity={0.02}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke={T.grid} strokeDasharray="2 4" vertical={false}/>
-                {runs.map(([x0,x1],i)=><ReferenceArea key={i} x1={x0} x2={x1} fill={T.rec} strokeOpacity={0}/>)}
-                <ReferenceLine y={50} stroke={T.faint} strokeDasharray="3 3"
-                               label={{value:"50", position:"right", fill:T.faint, fontSize:8}}/>
-                <XAxis dataKey="d" ticks={ticks} tickFormatter={d=>d.slice(0,4)}
-                       tick={{fill:T.dim, fontSize:9}} stroke={T.border} hide/>
-                <YAxis domain={[0,100]} ticks={[0,50,100]} tick={{fill:T.dim, fontSize:9}} stroke={T.border} width={28}/>
-                <Tooltip content={<ChartTip bench="nc"/>} cursor={{stroke:T.faint}}/>
-                <Area type="monotone" dataKey="nc" stroke={T.red} strokeWidth={1.3} fill="url(#ncFill)" dot={false} isAnimationActive={false}/>
-              </ComposedChart>
-            </ResponsiveContainer>
-            <div style={{display:"flex", gap:14, fontSize:9, color:T.dim, paddingTop:4}}>
-              <Lg c={T.red} t="nowcast (>50 = above-target/firming)"/>
-            </div>
-          </Panel>
-
-          {/* diffusion */}
-          <Panel title="Breadth diffusion · % inputs rising">
-            <ResponsiveContainer width="100%" height={132}>
-              <ComposedChart data={view} margin={{top:6,right:10,left:-18,bottom:0}}>
-                <defs>
-                  <linearGradient id="dfFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={T.cyan} stopOpacity={0.3}/>
-                    <stop offset="100%" stopColor={T.cyan} stopOpacity={0.02}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke={T.grid} strokeDasharray="2 4" vertical={false}/>
-                {runs.map(([x0,x1],i)=><ReferenceArea key={i} x1={x0} x2={x1} fill={T.rec} strokeOpacity={0}/>)}
-                <ReferenceLine y={50} stroke={T.faint} strokeDasharray="3 3"/>
-                <XAxis dataKey="d" ticks={ticks} tickFormatter={d=>d.slice(0,4)}
-                       tick={{fill:T.dim, fontSize:9}} stroke={T.border}/>
-                <YAxis domain={[0,100]} ticks={[0,50,100]} tick={{fill:T.dim, fontSize:9}} stroke={T.border} width={28}/>
-                <Tooltip content={<ChartTip bench="df"/>} cursor={{stroke:T.faint}}/>
-                <Area type="monotone" dataKey="df" stroke={T.cyan} strokeWidth={1.3} fill="url(#dfFill)" dot={false} isAnimationActive={false}/>
-              </ComposedChart>
-            </ResponsiveContainer>
-            <div style={{display:"flex", gap:14, fontSize:9, color:T.dim, paddingTop:4}}>
-              <Lg c={T.cyan} t="share of 13 inputs with positive impulse"/>
-            </div>
-          </Panel>
+      <div className="tl-cols" style={{ "--cols": "minmax(0, 1.25fr) minmax(0, 1fr)" }}>
+        <Section title="Inputs" sub={`${rising} of 13 rising`} note="Every input is standardized into an impulse z, its momentum against its own history. A bar to the right pushes inflation up, a bar to the left pulls it down. The arrow shows whether the 3-month change runs above or below the 12-month change.">
+          <div className="tl-scroll"><table className="tl-table tight inputs">
+            <thead><tr><th scope="col">Input</th><th scope="col" className="r">Level</th><th scope="col" className="r">3M</th><th scope="col" className="r">12M</th><th scope="col" className="c">Impulse</th><th scope="col" className="r">z</th></tr></thead>
+            <tbody>{comps.map((c,i)=>[
+              c.group!==comps[i-1]?.group && <tr key={c.group} className="group"><th scope="colgroup" colSpan={6}>{GROUPS[c.group]||c.group}</th></tr>,
+              <tr key={c.id}>
+                <th scope="row" title={c.fred}>{c.name} <span className="tl-quiet" title={c.accel>0?"Accelerating: 3M above 12M":"Slowing: 3M below 12M"}>{c.accel>0?"↑":"↓"}</span></th>
+                <td className="r name">{c.level.toFixed(2)}{c.unit==="%"?"%":""}</td>
+                <td className={`r ${c.chg3>=0?"up":"down"}`}>{SP(c.chg3,1)}</td>
+                <td className={`r ${c.chg12>=0?"up":"down"}`}>{SP(c.chg12,1)}</td>
+                <td><Bar value={c.impulse} max={4}/></td>
+                <td className={`r ${c.impulse>=0?"up":"down"}`}>{SP(c.impulse)}</td>
+              </tr>])}
+            </tbody>
+          </table></div>
+          <h3 className="tl-h3" style={{ marginTop:20, marginBottom:6 }}>What moves the impulse most<span className="tl-sub">Points</span></h3>
+          <p className="tl-kvs tl-num">{drivers.map((d,i)=><span key={i}>{d.name} <b>{SP(d.pts)}</b></span>)}</p>
+        </Section>
+        <div className="tl-stack">
+          <SmallChart title="Inflation nowcast" sub="0 to 100, above 50 is over target or firming" rows={view} domain={[0,100]} ticks={[0,50,100]} rules={[{ y:50 }]}
+            lines={[{ name:"Nowcast", values:view.map(r=>r.nc), tone:"light", fish:true, end:last.nc.toFixed(1), area:0.07 }]}
+            tip={r=>[["Nowcast", r.nc.toFixed(0), true], ["Impulse z", SP(r.c)], ["Diffusion", r.df.toFixed(0)+"%"]]}/>
+          <SmallChart title="Breadth" sub="Share of the 13 inputs with a positive impulse" rows={view} domain={[0,100]} ticks={[0,50,100]} format={v=>v+"%"} rules={[{ y:50 }]}
+            lines={[{ name:"Diffusion", values:view.map(r=>r.df), tone:"light", fish:true, end:last.df.toFixed(0)+"%", area:0.07 }]}
+            tip={r=>[["Diffusion", r.df.toFixed(0)+"%", true], ["Impulse z", SP(r.c)], ["Nowcast", r.nc.toFixed(0)]]}/>
         </div>
       </div>
 
-      {/* methodology footer */}
-      <div style={{marginTop:14, borderTop:`1px solid ${T.border}`, paddingTop:10,
-                   color:T.dim, fontSize:9.5, lineHeight:1.6}}>
-        <span style={{color:T.text, letterSpacing:1, textTransform:"uppercase"}}>Methodology</span>  ·
-        13 inflation inputs spanning market expectations, realized consumer/producer prices, wages &amp; rent,
-        commodities, and survey prices. Each input is reduced to a Level, a 3- and 12-month % change, and a
-        standardized <strong>impulse z</strong>; the equally-weighted mean is the composite. The 0-100 nowcast
-        blends a level component (where inflation sits vs the ~2% target) with the impulse; diffusion is the share
-        of inputs with a positive impulse; the regime is an adaptive-z read of the composite.
-        {isDemo && <span style={{color:T.amber}}> Showing synthetic scaffold data — set <code>DATA_URL</code> for the live feed. </span>}
-        <span style={{color:T.faint}}> Sources: FRED (T5YIFR, T5YIE, T10YIE, CPIAUCSL, CPILFESL, PCEPI, PCEPILFE, WPSFD4131, CES0500000003, CUSR0000SEHA, DCOILWTICO) · yfinance (commodity index) · ISM prices (manual/regional-Fed proxy). Benchmarks USREC · BLS/BEA.</span>
+      <div>
+        <Note><b>Method.</b> 13 inflation inputs: market expectations, realized consumer and producer prices, wages and rent, commodities and survey prices.
+          Each input is reduced to a level, a 3-month and a 12-month % change, and a standardized impulse z; the equally weighted mean is the composite. The nowcast from 0 to 100
+          blends the level (where inflation sits against the target of about 2%) with the impulse; diffusion is the share of inputs with a positive impulse; the regime is an adaptive-z
+          reading of the composite. {isDemo && <b>These are made-up figures: the live file has not loaded.</b>}</Note>
+        <Note><b>Sources.</b> FRED: T5YIFR, T5YIE, T10YIE, CPIAUCSL, CPILFESL, PCEPI, PCEPILFE, WPSFD4131, CES0500000003, CUSR0000SEHA, DCOILWTICO; yfinance: commodity index; ISM prices by hand or from a regional Fed. Benchmarks USREC, BLS and BEA.</Note>
       </div>
     </div>
   );
