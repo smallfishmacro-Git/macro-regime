@@ -10,10 +10,12 @@
 // on          false waits, for a view that is fetched only once it is opened.
 // load(true)  is Refresh: the data stay on the screen until the new ones are there. load() starts over, for "Try again".
 //
-// A page left open (common on phones and in the terminal) keeps the data it first loaded. When it comes back into view, or online,
-// with data over 10 minutes old or none at all, it fetches again quietly: what is on the screen stays until the answer is there.
+// A page left open (common on phones and in the terminal) keeps the data it first loaded. When it comes back into view, or online, or
+// its channel in the terminal is opened again, and the data are over 10 minutes old or missing, it fetches again quietly: what is on
+// the screen stays until the answer is there.
 // A phone that has just woken up may have no connection yet, so a try that fails is made twice more, then again on the next return.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { OPENED } from "./embed.js";
 
 const MAX_AGE = 10 * 60_000, PATIENCE = 20_000, LATER = [4_000, 12_000], NOTHING = { get: null, at: 0 };
 
@@ -50,9 +52,9 @@ export function useLatest(get, on = true) {
         await load(true, true);
       }
     };
-    const look = () => tries([0, ...LATER]);
+    const look = (e) => { if (e?.type !== "message" || e.data === OPENED) tries([0, ...LATER]); };
     if (have.current.get === get) look(); else load().then(() => tries(LATER));
-    const events = [[document, "visibilitychange"], [window, "pageshow"], [window, "online"]];
+    const events = [[document, "visibilitychange"], [window, "pageshow"], [window, "online"], [window, "message"]];
     for (const [where, what] of events) where.addEventListener(what, look);
     return () => { gone = true; for (const [where, what] of events) where.removeEventListener(what, look); };
   }, [get, load, on]);
