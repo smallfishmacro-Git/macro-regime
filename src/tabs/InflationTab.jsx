@@ -1,8 +1,9 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { month } from "../taillight/tokens.js";
 import { Bar, Note, Section } from "../taillight/ui.jsx";
 import { Lanes } from "../taillight/chart.jsx";
 import { BenchmarkChart, IndexHead, SmallChart } from "./index-parts.jsx";
+import { indexFile, useTabFile } from "./file.js";
 
 /* =====================================================================
    INFLATION TAB  —  U.S. Inflation Momentum & Impulse Index
@@ -67,6 +68,7 @@ const DEMO = { meta:DEMO_META, series:parseSeries(SERIES_CSV), components:COMPON
    aren't run locally. If the fetch fails the component falls back to DEMO.
 */
 const DATA_URL = "https://raw.githubusercontent.com/smallfishmacro-Git/macro-regime/main/data/inflation.json";
+const getFile = indexFile(DATA_URL);
 
 /* ---- helpers -------------------------------------------------------- */
 const NN = v => v!=null && !Number.isNaN(v);
@@ -159,19 +161,10 @@ const GROUPS = { EXPECTATIONS:"Expectations", PRICES:"Prices", "WAGES/RENT":"Wag
 
 /* ===================================================================== */
 export default function InflationTab({ slot, turn }){
-  const [data, setData] = useState(DEMO);
+  const data = useTabFile(getFile, turn).data ?? DEMO;
   const [bench, setBench] = useState("cpi");
   const [rangeI, setRangeI] = useState(4);   // default MAX
   const isDemo = data.meta && data.meta.source === "DEMO_SCAFFOLD";
-
-  useEffect(()=>{
-    if(!DATA_URL) return;
-    let live=true;
-    fetch(DATA_URL).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
-      if(live && j && j.series && j.series.length) setData(j);
-    }).catch(()=>{ /* keep DEMO */ });
-    return ()=>{ live=false; };
-  },[turn]);
 
   const S = data.series;
   const b = data.bands || BANDS;

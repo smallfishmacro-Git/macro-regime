@@ -1,5 +1,4 @@
 // The growth data: how it is read, and what the charts are made from. No looks in this file.
-import { useEffect, useState } from "react";
 
 // lamp of the hedge: on = little hedge needed, armed = building, ring = against
 export const HEDGE_MAP = {
@@ -199,27 +198,11 @@ export function normalizeGrowthPayload(raw) {
   };
 }
 
-/** turn: a number that goes up by one to read the file again. The old figures stay until the new ones are there. */
-export function useGrowthData(turn) {
-  const [state, setState] = useState({ loading: true, error: null, data: null, turn: 0 });
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/data/growth.json", { cache: "no-store" })
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} fetching /data/growth.json`);
-        return r.json();
-      })
-      .then((raw) => {
-        if (cancelled) return;
-        setState({ loading: false, error: null, data: normalizeGrowthPayload(raw), turn });
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setState({ loading: false, error: err.message, data: null, turn });
-      });
-    return () => { cancelled = true; };
-  }, [turn]);
-  return { ...state, refreshing: state.turn !== turn };
+/** Reads the growth file. */
+export async function getGrowth() {
+  const r = await fetch("/data/growth.json", { cache: "no-store" });
+  if (!r.ok) throw new Error(`HTTP ${r.status} fetching /data/growth.json`);
+  return normalizeGrowthPayload(await r.json());
 }
 
 // ======================================================================

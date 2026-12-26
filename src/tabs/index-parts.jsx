@@ -30,12 +30,12 @@ function Published({ date }) { const [y, m, d] = date.split("-"); return `${+d} 
  * index: { name, format, domain, zones: [{ lo, hi, name }], rules: [{ y, name }] }. bench: { key, name, axis, fmt, tick, reversed }. rows: the months of the chosen range.
  */
 export function BenchmarkChart({ rows, index, bench, benchDomain, benchLast, benches, onBench, ranges, range, onRange, tip, note, children }) {
-  const [zoom, setZoom] = useState(null), fits = zoom && zoom.of === rows, a = fits ? zoom.a : 0, b = fits ? zoom.b : rows.length - 1; // a new range starts at its full width
+  const [zoom, setZoom] = useState(null), fits = zoom?.count === rows.length, a = fits ? zoom.a : 0, b = fits ? zoom.b : rows.length - 1; // stays when the file is read again, but a new range starts at its full width
   const shown = rows.slice(a, b + 1), last = rows[rows.length - 1], has = (v) => v != null && !Number.isNaN(v), against = /^[A-Z][a-z]/.test(bench.name) ? bench.name[0].toLowerCase() + bench.name.slice(1) : bench.name;
   return (
     <Section title={`${index.name} against ${against}`} note={note} aside={<div className="index-choices">
       <Segmented label="Against" options={Object.keys(benches).map((k) => [k, benches[k].name])} value={bench.key} onChange={onBench} />
-      <Range options={ranges} value={range} onChange={onRange} />
+      <Range options={ranges} value={range} onChange={(r) => { if (r !== range) setZoom(null); onRange(r); }} />
     </div>}>
       <TimeChart dates={shown.map((r) => r.d)} height={380} label={`${index.name} against ${bench.name}`} bands={recessions(shown)}
         keyItems={[{ name: index.name, value: index.format(last.c), tone: "light", lit: true }, { name: `${bench.axis}, right scale${bench.reversed ? ", turned round" : ""}`, value: has(benchLast) ? bench.fmt(benchLast) : null, tone: "text" },
@@ -43,7 +43,7 @@ export function BenchmarkChart({ rows, index, bench, benchDomain, benchLast, ben
         panels={[{ domain: index.domain, count: 5, zones: index.zones?.map(({ lo, hi }) => ({ lo, hi })), rules: index.rules?.map(({ y }) => ({ y })), right: { domain: benchDomain, format: bench.tick || String, reversed: bench.reversed }, lines: [
           { name: bench.name, values: shown.map((r) => r[bench.key] ?? null), tone: "text", right: true, end: "" }, { name: index.name, values: shown.map((r) => r.c), tone: "light", fish: true, end: "", area: 0.07, from: 0 }] }]}
         tip={(i) => ({ head: month(shown[i].d) + (shown[i].r ? ", recession" : ""), rows: tip(shown[i]) })} />
-      <ZoomSlider totalCount={rows.length} zoomStart={a} zoomEnd={b} onChange={(x, y) => setZoom({ of: rows, a: x, b: y })} dates={rows.map((r) => r.d)} />
+      <ZoomSlider totalCount={rows.length} zoomStart={a} zoomEnd={b} onChange={(x, y) => setZoom({ count: rows.length, a: x, b: y })} dates={rows.map((r) => r.d)} />
       {children && children(shown)}
     </Section>
   );
