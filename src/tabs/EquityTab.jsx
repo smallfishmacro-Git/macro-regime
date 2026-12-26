@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { day, month } from "../taillight/tokens.js";
 import { Failure, Lamp, Loading, Pill, Range, Section, Stat, Stats, ZoomSlider } from "../taillight/ui.jsx";
 import { TimeChart, cover, extent } from "../taillight/chart.jsx";
 import State from "./State.jsx";
+import { useTabFile } from "./file.js";
 
 // ========================================================================
 // DATA LAYER — fetch + normalize /data/equity_regime.json
@@ -16,37 +17,22 @@ const EQUITY_REGIME_URL = import.meta.env.DEV
   ? "/data/equity_regime.json"
   : "https://raw.githubusercontent.com/smallfishmacro-Git/market-dashboard/main/data/datasets/equity_regime.json";
 
-function useEquityRegimeData(turn) {
-  const [state, setState] = useState({ loading: true, error: null, data: null });
-  useEffect(() => {
-    let cancelled = false;
-    fetch(EQUITY_REGIME_URL, { cache: "no-store" })
-      .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} fetching ${EQUITY_REGIME_URL}`);
-        return r.json();
-      })
-      .then((raw) => {
-        if (cancelled) return;
-        const labelFmt = (d) =>
-          d.toLocaleDateString("en-US", { month: "short", year: "2-digit" })
-            .replace(/(\w{3}) (\d{2})/, "$1 '$2");
-        const series = (raw.series || []).map((d) => {
-          const dateObj = new Date(d.date);
-          return { ...d, dateObj, label: labelFmt(dateObj) };
-        });
-        const composite = (raw.composite || []).map((d) => {
-          const dateObj = new Date(d.date);
-          return { ...d, dateObj, label: labelFmt(dateObj) };
-        });
-        setState({ loading: false, error: null, data: { ...raw, series, composite } });
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setState({ loading: false, error: err.message, data: null });
-      });
-    return () => { cancelled = true; };
-  }, [turn]);
-  return state;
+async function getEquityRegime() {
+  const r = await fetch(EQUITY_REGIME_URL, { cache: "no-store" });
+  if (!r.ok) throw new Error(`HTTP ${r.status} fetching ${EQUITY_REGIME_URL}`);
+  const raw = await r.json();
+  const labelFmt = (d) =>
+    d.toLocaleDateString("en-US", { month: "short", year: "2-digit" })
+      .replace(/(\w{3}) (\d{2})/, "$1 '$2");
+  const series = (raw.series || []).map((d) => {
+    const dateObj = new Date(d.date);
+    return { ...d, dateObj, label: labelFmt(dateObj) };
+  });
+  const composite = (raw.composite || []).map((d) => {
+    const dateObj = new Date(d.date);
+    return { ...d, dateObj, label: labelFmt(dateObj) };
+  });
+  return { ...raw, series, composite };
 }
 
 // ========================================================================
@@ -93,10 +79,10 @@ const factorLamp = (v) => (v === 1 ? "on" : v === -1 ? "ring" : "off");
 // MAIN
 // ========================================================================
 export default function EquityTab({ slot, turn }) {
-  const { loading, error, data } = useEquityRegimeData(turn);
+  const { loading, error, data, load } = useTabFile(getEquityRegime, turn);
   const [now] = useState(() => Date.now()); // the ranges count back from today
   const [equityChartRange, setEquityChartRange] = useState("MAX");
-  const [zoom, setZoom] = useState(null); // the part of the range that is shown
+  const [zoom, setZoom] = useState(null); // the part of the range that is shown; it stays when the same weeks are read again
 
   // ====================================================================
   // HOOKS — all useMemo calls must run before the early returns below.
@@ -161,7 +147,7 @@ export default function EquityTab({ slot, turn }) {
   const recessionBands = useMemo(() => recessionBandsForSeries(series), [series]);
 
   if (loading) return <Loading>Fetching the earnings file</Loading>;
-  if (error || !data) return <Failure title="The earnings file did not load" onRetry={() => window.location.reload()}>{error}</Failure>;
+  if (error || !data) return <Failure title="The earnings file did not load" onRetry={() => load()}>{error}</Failure>;
 
   const latest = data.latest || {};
   const breadthVsMedian = latest.rev_breadth != null && latest.rev_breadth_median_lt != null
@@ -185,7 +171,7 @@ export default function EquityTab({ slot, turn }) {
   ];
 
   /* what the big chart shows: the range, and the part of it between the two handles */
-  const fits = zoom && zoom.of === heroData, a = fits ? zoom.a : 0, b = fits ? zoom.b : heroData.length - 1;
+  const fits = zoom?.count === heroData.length, a = fits ? zoom.a : 0, b = fits ? zoom.b : heroData.length - 1;
   const hero = heroData.slice(a, b + 1), growth = hero.map((r) => r.eps_cny_yoy ?? null), breadth = hero.map((r) => r.rev_breadth ?? null);
   const quarterly = series.map((r) => r.eps_q_yoy ?? null), scores = scoreHistory.map((r) => r.score ?? 0);
   const LINES = [["r_ttm", "Trailing 12M", "g3"], ["r_q", "Quarter", "g2"], ["r_ny", "Next year", "text"], ["r_cy", "This year", "light"]];
@@ -208,13 +194,13 @@ export default function EquityTab({ slot, turn }) {
       </Section>
 
       <Section title="Earnings growth against revisions breadth" sub={heroData.length ? `Weekly, from ${heroData[0].dateObj.getFullYear()} to today` : "Weekly"}
-        aside={<Range options={["1Y", "5Y", "10Y", "MAX"]} value={equityChartRange} onChange={setEquityChartRange} />}>
+        aside={<Range options={["1Y", "5Y", "10Y", "MAX"]} value={equityChartRange} onChange={(r) => { if (r !== equityChartRange) setZoom(null); setEquityChartRange(r); }} />}>
         <TimeChart dates={hero.map((r) => r.date)} height={330} label="Earnings growth against revisions breadth" bands={recessionBandsForSeries(hero)}
           keyItems={[{ name: "Blended CY EPS, YoY", value: fmtPct(latest.eps_cny_yoy), tone: "light", lit: true }, { name: "Revisions breadth, right scale", value: latest.rev_breadth != null ? latest.rev_breadth.toFixed(1) : "—", tone: "text" }, { name: "NBER recession", shape: "band" }]}
           panels={[{ domain: cover([-50, 50], [growth]), ticks: [-50, -25, 0, 25, 50], format: (v) => `${v}%`, right: { domain: cover([10, 70], [breadth]), ticks: [10, 25, 40, 55, 70], format: String }, lines: [
             { name: "Revisions breadth", values: breadth, tone: "text", right: true, gaps: true, width: 1.2, end: "" }, { name: "Blended CY EPS, YoY", values: growth, tone: "light", fish: true, gaps: true, end: "" }] }]}
           tip={(i) => ({ rows: [["Blended CY EPS, YoY", growth[i] == null ? "—" : fmtPct(growth[i], 1), true], ["Revisions breadth", breadth[i] == null ? "—" : breadth[i].toFixed(1)]] })} />
-        <ZoomSlider totalCount={heroData.length} zoomStart={a} zoomEnd={b} onChange={(x, y) => setZoom({ of: heroData, a: x, b: y })} dates={heroData.map((r) => r.date)} />
+        <ZoomSlider totalCount={heroData.length} zoomStart={a} zoomEnd={b} onChange={(x, y) => setZoom({ count: heroData.length, a: x, b: y })} dates={heroData.map((r) => r.date)} />
       </Section>
 
       <div className="tl-cols" style={{ "--cols": "minmax(0, 1fr) minmax(0, 1fr)" }}>

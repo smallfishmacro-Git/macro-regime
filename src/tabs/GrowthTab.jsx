@@ -153,7 +153,7 @@ const Fact = ({ name, from, children }) => <KV label={<>{name}<span className="f
 const GROWING = (v) => (v == null ? null : <Lamp kind={v >= 1 ? "on" : "ring"} style={{ marginRight: 8 }} />);
 
 /* ---------- the tab ---------- */
-export default function GrowthTab({ data, view, onView, slot }) {
+export default function GrowthTab({ data, view, onView, slot, turn }) {
   const g = useMemo(() => deriveGrowth(data, view), [data, view]), cur = data.current, { latestG, regime, hedge, leadAvail } = g;
   const target = quarter(cur.nyTargetQtr), hedgeText = hedge.ratio == null ? "—" : `${hedge.ratio}%`, dated = (rows) => (rows.length ? day(iso(rows[rows.length - 1].date)) : null);
   const coincTo = dated(data.weiZSeries), leadTo = dated(data.avgZSeries), missing = "Drop the xlsx in data/recessionalert/raw/", lead = Number.isFinite(g.latest.lead) && leadAvail ? g.latest.lead : null;
@@ -174,7 +174,7 @@ export default function GrowthTab({ data, view, onView, slot }) {
         </Section>
         {view.chartMode === "COINCIDENT" ? <Coincident g={g} view={view} onView={onView} />
           : view.chartMode === "LEADING" ? <Leading g={g} view={view} onView={onView} />
-          : view.chartMode === "OECD" ? <OecdGrowthChart />
+          : view.chartMode === "OECD" ? <OecdGrowthChart turn={turn} />
           : <Nowcast g={g} data={data} view={view} onView={onView} />}
       </div>
 

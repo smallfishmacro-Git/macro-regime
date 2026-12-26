@@ -1,8 +1,9 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { month } from "../taillight/tokens.js";
 import { Note } from "../taillight/ui.jsx";
 import { extent } from "../taillight/chart.jsx";
 import { BenchmarkChart, IndexHead, Parts, SmallChart } from "./index-parts.jsx";
+import { indexFile, useTabFile } from "./file.js";
 
 /* =====================================================================
    HOUSING TAB  —  U.S. Housing Market Index (USHMI)
@@ -46,6 +47,7 @@ const DEMO = { meta:DEMO_META, series:parseSeries(SERIES_CSV), components:COMPON
    macro-regime repo. If the fetch fails the component falls back to DEMO.
 */
 const DATA_URL = "https://raw.githubusercontent.com/smallfishmacro-Git/macro-regime/main/data/housing.json";
+const getFile = indexFile(DATA_URL);
 
 /* ---- helpers -------------------------------------------------------- */
 const NN  = v => v!=null && !Number.isNaN(v);                 // is real number
@@ -106,19 +108,10 @@ function narrative(data){
 
 /* ===================================================================== */
 export default function HousingTab({ slot, turn }){
-  const [data, setData] = useState(DEMO);
+  const data = useTabFile(getFile, turn).data ?? DEMO;
   const [bench, setBench] = useState("lead");
   const [rangeI, setRangeI] = useState(4);   // default MAX
   const isDemo = data.meta && data.meta.source === "DEMO_SCAFFOLD";
-
-  useEffect(()=>{
-    if(!DATA_URL) return;
-    let live=true;
-    fetch(DATA_URL).then(r=>r.ok?r.json():Promise.reject()).then(j=>{
-      if(live && j && j.series && j.series.length) setData(j);
-    }).catch(()=>{ /* keep DEMO */ });
-    return ()=>{ live=false; };
-  },[turn]);
 
   const S = data.series;
   const th = data.thresholds || THRESH;
