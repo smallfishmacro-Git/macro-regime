@@ -4,7 +4,7 @@
 //
 // TimeChart: one or more panels over one date axis. The line that matters is lit and ends in the fish; the others are grey
 // and carry their name at the end. Lanes: which state a series was in, one named lane per state, the current one lit.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FISH, EYE, TL, MON, alpha, day } from "./tokens.js";
 
 export const TONE = { light: TL.light, text: TL.text, soft: TL.soft, g1: TL.g1, g2: TL.g2, g3: TL.g3, off: TL.off, quiet: TL.quiet };
@@ -104,9 +104,9 @@ function barPaths(bar, X, Y, base, slot) {
   for (const { v, tone, x } of seen.values()) (out[tone] ||= []).push(`M${x} ${r1(y0)}V${r1(Y(v))}h1V${r1(y0)}z`);
   return Object.entries(out).map(([tone, d]) => [tone, d.join("")]);
 }
-/** The fish at the end of a line: nose on the last point. */
-export function Tail({ x, y, height = 22, eye = TL.page, color = TL.light }) {
-  const k = height / 80; return <g transform={`translate(${r1(x)} ${r1(y)}) scale(${k}) translate(-2 -40)`} pointerEvents="none"><path d={FISH} fill={color} /><circle {...EYE} fill={eye} /></g>;
+/** The fish at the end of a line: nose on the last point. edge: a dark rim, where it swims over coloured dots. */
+export function Tail({ x, y, height = 22, eye = TL.page, color = TL.light, edge }) {
+  const k = height / 80; return <g transform={`translate(${r1(x)} ${r1(y)}) scale(${k}) translate(-2 -40)`} pointerEvents="none">{edge && <path d={FISH} fill={TL.page} stroke={TL.page} strokeWidth={5 / k} strokeLinejoin="round" />}<path d={FISH} fill={color} /><circle {...EYE} fill={eye} /></g>;
 }
 /** kind: on (lit), ring (against), armed (outlined light), dot (grey), event (white). */
 export function Mark({ x, y, r = 4, kind = "on", title }) {
@@ -239,9 +239,16 @@ export function useReading(n, x0, x1, nearest) {
   };
   return [i != null && i < n ? i : null, on, box];
 }
+/** The reading beside its line. Where the screen ends sooner it goes to the other side of the line, or moves in from the edge. */
 export function Tip({ x, W, top = 0, head, rows }) {
-  const side = x > W * 0.55 ? { right: Math.max(0, W - x + 13) } : { left: x + 13 };
-  return <div className="tl-tip" style={{ top, ...side }}><div className="tl-tip-head">{head}</div>{rows.filter(Boolean).map(([name, value, lit], k) => <div key={k} className={`tl-tip-row${lit ? " lit" : ""}`}><span>{name}</span><span>{value}</span></div>)}</div>;
+  const side = x > W * 0.55 ? { right: Math.max(0, W - x + 13) } : { left: x + 13 }, box = useRef(null);
+  useLayoutEffect(() => {
+    const e = box.current; e.style.transform = "";
+    const r = e.getBoundingClientRect(), a = 8, b = document.documentElement.clientWidth - 8, over = r.right - b, under = a - r.left, flip = r.width + 26;
+    const dx = over > 0 ? (r.left - flip >= a ? -flip : -over) : under > 0 ? (r.right + flip <= b ? flip : under) : 0;
+    if (dx) e.style.transform = `translateX(${Math.round(dx)}px)`;
+  });
+  return <div className="tl-tip" ref={box} style={{ top, ...side }}><div className="tl-tip-head">{head}</div>{rows.filter(Boolean).map(([name, value, lit], k) => <div key={k} className={`tl-tip-row${lit ? " lit" : ""}`}><span>{name}</span><span>{value}</span></div>)}</div>;
 }
 function Hover({ g, dates, tip, label }) {
   const { P, W, height, X, a0, a1, bottom, n, nearest } = g, [i, on, box] = useReading(n, a0, a1, nearest), t = i != null ? (tip ? tip(i) : { rows: P.flatMap((p) => (p.lines || []).filter((l) => l.name && l.values[i] != null).map((l) => [l.name, p.format(l.values[i]), l.tone === "light"])) }) : null;
@@ -260,8 +267,9 @@ function Hover({ g, dates, tip, label }) {
 
 /* ---------- lanes ---------- */
 /**
- * Which state held on which day. states: one number per day (null for none). lanes: [{ id, name, sub }].
+ * Which state held on which day. states: one number per day (null for none). lanes: [{ id, name, sub, color }].
  * The lane of the current state is lit, the others are grey: the place says which state it is, not a colour.
+ * color is only for states whose colour is a code of its own (the curve regimes): then every lane wears its colour.
  */
 export function Lanes({ dates, states, lanes, current, tip, label, laneHeight = 24 }) {
   const [ref, W] = useWidth(), n = dates.length, longest = Math.max(...lanes.map((l) => textWidth(l.name, 13.2))) + 16, compact = longest > W * 0.46;
@@ -276,9 +284,9 @@ export function Lanes({ dates, states, lanes, current, tip, label, laneHeight = 
           const lit = l.id === current, y = k * rowH + (compact ? 20 : rowH / 2), runs = stretches(states, (s) => s === l.id);
           return <g key={l.id}>
             <line x1={x0} x2={x1} y1={y + 0.5} y2={y + 0.5} stroke={TL.grid} />
-            <path d={runs.map(([a, b]) => `M${r1(X(a) - slot / 2)} ${y - 5}h${r1(Math.max(1.2, X(b) - X(a) + slot))}v11h-${r1(Math.max(1.2, X(b) - X(a) + slot))}z`).join("")} fill={lit ? TL.light : TL.g2} />
+            <path d={runs.map(([a, b]) => `M${r1(X(a) - slot / 2)} ${y - 5}h${r1(Math.max(1.2, X(b) - X(a) + slot))}v11h-${r1(Math.max(1.2, X(b) - X(a) + slot))}z`).join("")} fill={l.color || (lit ? TL.light : TL.g2)} />
             <text x={0} y={compact ? y - 9 : y + 4.5} style={{ fontSize: 13, fontWeight: lit ? 720 : 560, fill: lit ? TL.text : TL.soft }}>{l.name}</text>
-            {l.sub && <text x={W} y={compact ? y - 9 : y + 4.5} textAnchor="end" style={{ fontSize: 13, fontWeight: lit ? 720 : 560, fill: lit ? TL.light : TL.quiet, fontVariantNumeric: "tabular-nums" }}>{l.sub}</text>}
+            {l.sub && <text x={W} y={compact ? y - 9 : y + 4.5} textAnchor="end" style={{ fontSize: 13, fontWeight: lit ? 720 : 560, fill: lit ? l.color || TL.light : TL.quiet, fontVariantNumeric: "tabular-nums" }}>{l.sub}</text>}
           </g>;
         })}
         {xt.map((t) => <text key={t.i} className="tl-ax" x={r1(t.x)} y={H - 5} textAnchor="middle">{t.label}</text>)}
@@ -326,19 +334,24 @@ export function BarLanes({ dates, rows, tip, label, height = 260 }) {
 
 /* ---------- scatter ---------- */
 /**
- * Days in a plane. points: [{ x, y, date, on }], on: the state of today, a lighter grey. path: the way to now, now: { x, y }, where the fish is.
- * regions: [{ x, y, text, lit, anchor }] names the parts of the plane. xRules, yRules: values with a dashed line. diagonal: the line x = y, where it is a border.
+ * Days in a plane. points: [{ x, y, date, on, color }], on: the state of today, a lighter grey; color instead of on where the colour is a code, as in Lanes.
+ * path: the way to now, now: { x, y }, where the fish is. regions: [{ x, y, text, lit, anchor, color }] names the parts of the plane. xRules, yRules: values with a dashed line. diagonal: the line x = y, where it is a border.
  */
 export function Scatter({ points, path, now, xDomain, yDomain, xTicks, yTicks, xTitle, yTitle, regions = [], xRules = [], yRules = [], diagonal, height = 420, r = 3.4, format = (v) => String(v), tip, label }) {
   const [ref, W] = useWidth(), [i, set] = useState(null), xt = xTicks || niceTicks(xDomain[0], xDomain[1], W < 460 ? 4 : 7), yt = yTicks || niceTicks(yDomain[0], yDomain[1], 6);
   const x0 = Math.ceil(Math.max(...yt.map((t) => textWidth(format(t))))) + 28, x1 = W - 10, y0 = 8, y1 = height - 44;
   const X = (v) => x0 + ((v - xDomain[0]) / (xDomain[1] - xDomain[0])) * (x1 - x0), Y = (v) => y1 - ((v - yDomain[0]) / (yDomain[1] - yDomain[0])) * (y1 - y0);
-  const dots = (on) => points.filter((p) => !!p.on === on).map((p) => `M${r1(X(p.x))} ${r1(Y(p.y))}h0`).join(""), at = i != null ? points[i] : null;
+  const dots = (test) => points.filter(test).map((p) => `M${r1(X(p.x))} ${r1(Y(p.y))}h0`).join(""), colors = [...new Set(points.map((p) => p.color).filter(Boolean))], at = i != null ? points[i] : null;
   const read = (e) => {
     const b = e.currentTarget.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top; let best = 400, k = null; // at most 20 pixels away
     points.forEach((p, j) => { const d = (X(p.x) - mx) ** 2 + (Y(p.y) - my) ** 2; if (d < best) { best = d; k = j; } }); set(k);
   };
   const lo = Math.max(xDomain[0], yDomain[0]), hi = Math.min(xDomain[1], yDomain[1]);
+  const place = (r) => { // inside the plane, and above or below the fish where it would cover the name
+    const w = textWidth(r.text, 13), x = r.anchor ? X(r.x) : Math.max(x0 + w / 2, Math.min(x1 - w / 2, X(r.x))), left = x - (r.anchor === "start" ? 0 : r.anchor === "end" ? w : w / 2); let y = Y(r.y);
+    if (now) { const fx = X(now.x), fy = Y(now.y); if (left < fx + 27 && left + w > fx - 4 && y - 11 < fy + 14 && y + 4 > fy - 14) y = Math.max(y0 + 11, Math.min(y1 - 5, y - 4 < fy ? fy - 19 : fy + 27)); }
+    return { x: r1(x), y: r1(y) };
+  };
   return (
     <div className="tl-chart" ref={ref} role="img" aria-label={label}>
       <svg width={W} height={height}>
@@ -347,10 +360,10 @@ export function Scatter({ points, path, now, xDomain, yDomain, xTicks, yTicks, x
         {diagonal && hi > lo && <line x1={r1(X(lo))} y1={r1(Y(lo))} x2={r1(X(hi))} y2={r1(Y(hi))} stroke={TL.off} strokeWidth="1.5" strokeDasharray="3 5" />}
         {xRules.map((v) => <line key={v} x1={r1(X(v))} x2={r1(X(v))} y1={y0} y2={y1} stroke={TL.off} strokeWidth="1.5" strokeDasharray="3 5" />)}
         {yRules.map((v) => <line key={v} x1={x0} x2={x1} y1={r1(Y(v))} y2={r1(Y(v))} stroke={TL.off} strokeWidth="1.5" strokeDasharray="3 5" />)}
-        <g fill="none" strokeLinecap="round" strokeWidth={r}><path d={dots(false)} stroke={TL.g3} opacity="0.62" /><path d={dots(true)} stroke={TL.g1} opacity="0.8" /></g>
+        <g fill="none" strokeLinecap="round" strokeWidth={r}>{colors.length ? colors.map((c) => <path key={c} d={dots((p) => p.color === c)} stroke={c} opacity="0.8" />) : <><path d={dots((p) => !p.on)} stroke={TL.g3} opacity="0.62" /><path d={dots((p) => p.on)} stroke={TL.g1} opacity="0.8" /></>}</g>
         {path && <path d={path.map((p, k) => `${k ? "L" : "M"}${r1(X(p.x))} ${r1(Y(p.y))}`).join("")} fill="none" stroke={TL.text} strokeWidth="1.1" strokeLinejoin="round" opacity="0.75" />}
-        {regions.map((r) => <text key={r.text} x={r1(r.anchor ? X(r.x) : Math.max(x0 + textWidth(r.text, 13) / 2, Math.min(x1 - textWidth(r.text, 13) / 2, X(r.x))))} y={r1(Y(r.y))} textAnchor={r.anchor || "middle"} style={{ ...halo, fontSize: 13, fontWeight: r.lit ? 720 : 600, fill: r.lit ? TL.light : TL.soft }}>{r.text}</text>)}
-        {now && <Tail x={X(now.x)} y={Y(now.y)} height={23} />}
+        {regions.map((r) => <text key={r.text} {...place(r)} textAnchor={r.anchor || "middle"} style={{ ...halo, fontSize: 13, fontWeight: r.lit ? 720 : 600, fill: r.color || (r.lit ? TL.light : TL.soft) }}>{r.text}</text>)}
+        {now && <Tail x={X(now.x)} y={Y(now.y)} height={23} edge={colors.length > 0} />}
         {at && <circle cx={r1(X(at.x))} cy={r1(Y(at.y))} r="4.6" fill="none" stroke={TL.text} strokeWidth="1.8" />}
         <text className="tl-ax" x={(x0 + x1) / 2} y={height - 5} textAnchor="middle">{xTitle}</text>
         <text className="tl-ax" transform={`rotate(-90 12 ${(y0 + y1) / 2})`} x={12} y={(y0 + y1) / 2 + 4} textAnchor="middle">{yTitle}</text>
